@@ -640,7 +640,7 @@ function drop_stacked_items_at_cursor(keep_first)
             local len = GetMediaItemInfo_Value(item, "D_LENGTH")
             if pos <= cursor + epsilon and pos + len >= cursor - epsilon then
                 per_track[tr] = per_track[tr] or {}
-                table.insert(per_track[tr], { item = item, pos = pos })
+                table.insert(per_track[tr], { item = item, pos = pos, end_pos = pos + len })
             end
         end
     end
@@ -648,9 +648,16 @@ function drop_stacked_items_at_cursor(keep_first)
     for _, entries in pairs(per_track) do
         if #entries >= 2 then
             table.sort(entries, function(a, b) return a.pos < b.pos end)
-            local keeper = keep_first and entries[1].item or entries[#entries].item
+            local keeper = keep_first and entries[1] or entries[#entries]
             for _, entry in ipairs(entries) do
-                if entry.item ~= keeper then
+                if keep_first then
+                    if entry.end_pos > keeper.end_pos + epsilon then keeper = entry end
+                elseif entry.pos < keeper.pos - epsilon then
+                    keeper = entry
+                end
+            end
+            for _, entry in ipairs(entries) do
+                if entry ~= keeper then
                     SetMediaItemSelected(entry.item, false)
                     dropped = dropped + 1
                 end
