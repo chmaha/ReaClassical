@@ -22,16 +22,25 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 for key in pairs(reaper) do _G[key] = reaper[key] end
 
-local function humanize_marker_label(raw_name)
-    if not raw_name or raw_name == "" then return "marker" end
-    local label = raw_name:match(":(.+)$") or raw_name
-    local map = {
-        ["DEST-IN"] = "destination in",
-        ["DEST-OUT"] = "destination out",
-        ["SOURCE-IN"] = "source in",
-        ["SOURCE-OUT"] = "source out",
-    }
-    return map[label] or raw_name
+local marker_folder = require("ReaClassical_Marker_Folder")
+
+local function humanize_marker_label(raw_name, num, guid)
+    local base
+    if not raw_name or raw_name == "" then
+        base = num and ("Marker " .. num) or "marker"
+    else
+        local label = raw_name:match(":(.+)$") or raw_name
+        local map = {
+            ["DEST-IN"] = "destination in",
+            ["DEST-OUT"] = "destination out",
+            ["SOURCE-IN"] = "source in",
+            ["SOURCE-OUT"] = "source out",
+        }
+        base = map[label] or raw_name
+    end
+    local phrase = guid and marker_folder.phrase(0, guid) or ""
+    if phrase ~= "" then base = base .. " in " .. phrase end
+    return base
 end
 
 return humanize_marker_label

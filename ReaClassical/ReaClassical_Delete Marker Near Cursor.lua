@@ -28,6 +28,7 @@ local say = require("ReaClassical_Announce")
 local humanize_timestr = require("ReaClassical_Time_Naming")
 local humanize_marker_label = require("ReaClassical_Marker_Naming")
 local enum_project_markers = require("ReaClassical_Marker_Enum")
+local marker_folder = require("ReaClassical_Marker_Folder")
 
 local main, snapshot_markers
 
@@ -37,7 +38,7 @@ function snapshot_markers()
     for idx = 0, num_markers - 1 do
         local retval, isrgn, pos, _, name, num = enum_project_markers(0, idx)
         if retval and not isrgn then
-            snap[num] = { pos = pos, name = name }
+            snap[num] = { pos = pos, name = name, guid = marker_folder.guid_at(0, idx) }
         end
     end
     return snap
@@ -62,7 +63,7 @@ function main()
 
     for num, marker in pairs(before) do
         if not after[num] then
-            local label = marker.name ~= "" and humanize_marker_label(marker.name) or ("Marker " .. num)
+            local label = humanize_marker_label(marker.name, num, marker.guid)
             say(label .. " deleted @ " .. humanize_timestr(format_timestr_pos(marker.pos, "", -1)))
             return
         end

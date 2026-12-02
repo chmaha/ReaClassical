@@ -27,6 +27,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. 
 local say = require("ReaClassical_Announce")
 local humanize_timestr = require("ReaClassical_Time_Naming")
 local enum_project_markers = require("ReaClassical_Marker_Enum")
+local marker_folder = require("ReaClassical_Marker_Folder")
 
 local function is_sd_marker(num)
     return num >= 996 and num <= 999
@@ -57,6 +58,19 @@ local function find_marker_number(target_pos)
         end
     end
     return closest_num
+end
+
+local function new_marker_at(target_pos)
+    local num_markers = GetNumRegionsOrMarkers(0)
+    for i = 0, num_markers - 1 do
+        local marker = GetRegionOrMarker(0, i, "")
+        if marker and GetRegionOrMarkerInfo_Value(0, marker, "B_ISREGION") == 0
+            and not is_sd_marker(math.floor(GetRegionOrMarkerInfo_Value(0, marker, "I_NUMBER")))
+            and math.abs(GetRegionOrMarkerInfo_Value(0, marker, "D_STARTPOS") - target_pos) < 1e-6 then
+            return marker
+        end
+    end
+    return nil
 end
 
 local function get_marker_offset()
@@ -93,10 +107,24 @@ local function main()
     end
     Undo_BeginBlock()
     AddProjectMarker(0, false, pos, 0, "", -1)
+    local folder_phrase = ""
+    if workflow == "Vertical" then
+        local folder = marker_folder.folder_of_track(GetSelectedTrack(0, 0))
+        local marker = new_marker_at(pos)
+        if folder and marker then
+            marker_folder.assign(0, marker, folder)
+            if marker_folder.is_destination(folder) then
+                local colors = require("ReaClassical_Colors_Table")
+                SetRegionOrMarkerInfo_Value(0, marker, "I_CUSTOMCOLOR", colors.dest_generic_marker)
+            end
+            folder_phrase = marker_folder.phrase(0, marker_folder.guid(0, marker))
+        end
+    end
     Undo_EndBlock("Add Marker", -1)
     local marker_num = find_marker_number(pos)
     local marker_label = marker_num and ("Marker " .. marker_num .. " added @ ") or "Marker added @ "
-    say(marker_label .. humanize_timestr(format_timestr_pos(pos, "", -1)))
+    say(marker_label .. humanize_timestr(format_timestr_pos(pos, "", -1))
+        .. (folder_phrase ~= "" and (" in " .. folder_phrase) or ""))
 end
 
 main()

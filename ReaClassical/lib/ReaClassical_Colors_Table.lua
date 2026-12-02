@@ -25,6 +25,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 return {
         dest_marker = ColorToNative(23,203,223) | 0x1000000,
         source_marker = ColorToNative(23, 223, 143) | 0x1000000,
+        dest_generic_marker = ColorToNative(176, 132, 232) | 0x1000000,
         aux = ColorToNative(127, 88, 85) | 0x1000000,
         submix = ColorToNative(85,124,127) | 0x1000000,
         roomtone = ColorToNative(127, 99, 65) | 0x1000000,

@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local say = require("ReaClassical_Announce")
 local humanize_marker_label = require("ReaClassical_Marker_Naming")
+local marker_folder = require("ReaClassical_Marker_Folder")
 
 local main, nudge_selected_markers
 
@@ -47,13 +48,13 @@ function main()
     local ms = (tonumber(stored) or 5) * (tonumber(stored_mod) or 5)
     local amount = -(ms / 1000)
 
-    local moved, label, new_pos = nudge_selected_markers(amount)
+    local moved, label, new_pos, num, guid = nudge_selected_markers(amount)
     if moved == 0 then
         say("No marker selected")
     else
         SetEditCurPos(new_pos, true, true)
         if moved == 1 then
-            say(humanize_marker_label(label) .. " nudged " .. ms .. " milliseconds left")
+            say(humanize_marker_label(label, num, guid) .. " nudged " .. ms .. " milliseconds left")
         else
             say(moved .. " markers nudged " .. ms .. " milliseconds left")
         end
@@ -68,7 +69,7 @@ function nudge_selected_markers(amount)
     local proj = EnumProjects(-1)
     local total = GetNumRegionsOrMarkers(proj)
     local moved = 0
-    local last_label, last_pos
+    local last_label, last_pos, last_num, last_guid
 
     for i = 0, total - 1 do
         local marker = GetRegionOrMarker(proj, i, "")
@@ -80,15 +81,17 @@ function nudge_selected_markers(amount)
 
             local _, name = GetSetRegionOrMarkerInfo_String(proj, marker, "P_NAME", "", false)
             moved = moved + 1
-            last_label = name ~= "" and name or "Marker"
+            last_label = name
             last_pos   = new_pos
+            last_num   = math.floor(GetRegionOrMarkerInfo_Value(proj, marker, "I_NUMBER"))
+            last_guid  = marker_folder.guid(proj, marker)
         end
     end
 
     Undo_EndBlock("Nudge marker left modifier", -1)
     UpdateArrange()
     UpdateTimeline()
-    return moved, last_label, last_pos
+    return moved, last_label, last_pos, last_num, last_guid
 end
 
 main()

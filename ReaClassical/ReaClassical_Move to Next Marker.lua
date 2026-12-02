@@ -28,6 +28,7 @@ local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
 local enum_project_markers = require("ReaClassical_Marker_Enum")
+local marker_folder = require("ReaClassical_Marker_Folder")
 
 local main, solo, announce_marker_at
 
@@ -36,7 +37,12 @@ function announce_marker_at(pos)
     for idx = 0, num_markers - 1 do
         local retval, isrgn, mpos, _, name, num = enum_project_markers(0, idx)
         if retval and not isrgn and math.abs(mpos - pos) < 1e-6 then
-            say(num .. ": " .. (name ~= "" and name or "(unnamed)"))
+            local label = name ~= "" and name or "(unnamed)"
+            local phrase = marker_folder.phrase(0, marker_folder.guid_at(0, idx))
+            if phrase ~= "" then
+                label = (name ~= "" and (name .. ", ") or "") .. phrase
+            end
+            say(num .. ": " .. label)
             return
         end
     end
