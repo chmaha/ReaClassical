@@ -114,7 +114,7 @@
 <h3 id="placing-markers">Placing markers</h3>
 <p>Each marker action puts its marker at the edit cursor, or at the play position if REAPER is playing, so you can place markers on the fly while listening. There is only ever one marker of each kind: placing a new <code>SOURCE-IN</code> removes the old one, in every open project tab. Each placement is its own undo step.</p>
 <h3 id="after-an-edit">After an edit</h3>
-<p>The markers you placed stay where they are, so you can see what was done, and you can undo and run the edit again with adjusted markers. If you set fewer than four markers, the missing ones that ReaEdit worked out for the edit (see <a href="/reaedit/source-destination-editing/edit-types/">Edit Types</a>) are removed again once the edit is made, so they never get in your way.</p>
+<p>The markers you placed stay where they are, so you can see what was done, and you can undo and run the edit again with adjusted markers. The exception is source markers that sit after the edit: if the edit makes the destination longer or shorter, they move with the material so they still mark the same passage. If you set fewer than four markers, the missing ones that ReaEdit worked out for the edit (see <a href="/reaedit/source-destination-editing/edit-types/">Edit Types</a>) are removed again once the edit is made, so they never get in your way.</p>
 <h3 id="removing-markers">Removing markers</h3>
 <p><strong>Delete All S-D markers</strong> removes the four markers from every open project. <strong>Delete S-D Project Markers</strong> removes the two project-tab markers (see <a href="/reaedit/source-destination-editing/editing-between-project-tabs/">Editing Between Project Tabs</a>). Both are a single undo step.</p>
 <div class="admonition note">

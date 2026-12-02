@@ -126,6 +126,7 @@
 <p>Each marker announces its position, for example "Added source in @ 1 minute 23 seconds". If you place a marker on the wrong side of its partner (a source OUT before the existing source IN, say), the stale partner is deleted and you are told so, which stops an edit silently taking far more material than you intended.</p>
 <p>To move the edit cursor to a marker use <kbd>Ctrl+1</kbd> to <kbd>Ctrl+4</kbd>. <kbd>Ctrl+,</kbd> and <kbd>Ctrl+.</kbd> nudge a marker left or right by the nudge amount after you have auditioned it; set the amount with the Terminal command <code>nudge=10</code> (in milliseconds). <kbd>Ctrl+Delete</kbd> deletes all S-D markers.</p>
 <p>You can also set both source markers to the edges of the selected items with <kbd>F12</kbd>, or the destination markers with <kbd>Ctrl+F12</kbd>.</p>
+<p>If an edit makes the destination longer or shorter, source markers and destination-folder markers after the edit move with the material, so they still mark the same music afterwards. Marker nudges (<kbd>Ctrl+,</kbd> and <kbd>Ctrl+.</kbd>) announce the marker's number and folder too. See <a href="/manual/workflows/editing/#markers-follow-the-edit">Markers Follow the Edit</a>.</p>
 <h3 id="deleting">Deleting</h3>
 <p><kbd>Backspace</kbd> deletes the material between the source IN and OUT markers and ripples later material back with a short crossfade. <kbd>Ctrl+Backspace</kbd> deletes it and leaves the silence in place.</p>
 <h3 id="fixing-up-the-crossfade">Fixing Up the Crossfade</h3>

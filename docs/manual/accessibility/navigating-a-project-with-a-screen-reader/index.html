@@ -126,13 +126,13 @@
 <li><kbd>Ctrl+Shift+←</kbd> and <kbd>Ctrl+Shift+→</kbd> go to the first and last item on the track</li>
 <li><kbd>Shift+Q</kbd> and <kbd>Shift+W</kbd> go to the start and end of the folder</li>
 <li><kbd>Alt+Q</kbd> and <kbd>Alt+W</kbd> go to the previous and next group of crossfaded items</li>
-<li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next marker</li>
+<li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next marker and announce its number and name, plus its folder if it has one ("12: destination folder")</li>
 </ul>
 <h3 id="markers-regions-and-time-selection">Markers, Regions and Time Selection</h3>
 <p>These actions are silent in REAPER itself; ReaClassical speaks the result of each one.</p>
 <ul>
-<li><kbd>M</kbd> adds a marker at the cursor and announces its position. <kbd>Alt+M</kbd> inserts or edits a marker, which is how you give it a name</li>
-<li><kbd>Ctrl+M</kbd> deletes the marker nearest the cursor and says which one. <kbd>Ctrl+Shift+M</kbd> moves the nearest marker to the cursor and says which one moved and where. <kbd>Ctrl+Shift+G</kbd> deletes all generic markers ("All generic markers deleted")</li>
+<li><kbd>M</kbd> adds a marker at the cursor and announces its position. In a vertical workflow it also says which folder the marker belongs to, for example "Marker 12 added @ 1 minute 3 seconds in destination folder". <kbd>Alt+M</kbd> inserts or edits a marker, which is how you give it a name</li>
+<li><kbd>Ctrl+M</kbd> deletes the marker nearest the cursor and says which one. <kbd>Ctrl+Shift+M</kbd> moves the nearest marker to the cursor and says which one moved and where. Both name the marker's folder if it has one. <kbd>Ctrl+Shift+G</kbd> deletes all generic markers ("All generic markers deleted")</li>
 <li><kbd>;</kbd> creates a region from each selected item, named after the active take ("3 regions created"), and <kbd>Ctrl+Alt+R</kbd> deletes all regions ("All regions deleted"). <kbd>:</kbd> creates a region from the time selection and <kbd>L</kbd> opens the region and marker manager</li>
 <li><kbd>[</kbd> and <kbd>]</kbd> set the start and end of the time selection at the cursor and announce its position and, once both edges are set, its length in plain words. <kbd>Ctrl+]</kbd> and <kbd>Ctrl+[</kbd> move the cursor to the start and end of the time selection and announce the position ("No time selection" if there is none). <kbd>/</kbd> sets the time selection to the selected items</li>
 <li><kbd>0</kbd> deselects all items</li>

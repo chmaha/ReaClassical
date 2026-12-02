@@ -1,10 +1,10 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.31
+@version 27.0.32
 @changelog
-  Add solo-safe, output trim and LB/TB input to accessible Track Setup
-  Add solo-safe RCM outputs and hardware output trim
-  Add talkback special track
+  Move markers after DEST-OUT with the ripple in S-D and 3-point edits
+  Link generic markers to their folder and announce it
+  Fix F12 stacked-item handling with crossfaded items
 @metapackage
 @provides
   [main] ReaClassical_*.lua
