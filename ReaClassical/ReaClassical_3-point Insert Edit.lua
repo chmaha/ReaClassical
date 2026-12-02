@@ -187,6 +187,8 @@ function main()
         sd_snapshot.capture(sd_xfade.folder_tracks(GetSelectedTrack(0, 0)),
             sd_snapshot.marker_pos(996))
         trim_left_item_to_dest_in()
+        local dest_folder = GetSelectedTrack(0, 0)
+        local ripple_markers = sd_xfade.capture_ripple_markers(sd_xfade.folder_tracks(dest_folder), dest_folder)
         split_at_dest_in()
         Main_OnCommand(40625, 0)
         GoToMarker(0, 997, false)
@@ -211,6 +213,7 @@ function main()
 
         local new_last_item
         new_last_item, shortened_in, shortened_out, applied_in, applied_out = create_crossfades()
+        sd_xfade.restore_ripple_markers(ripple_markers)
         sd_snapshot.commit()
         save_last_assembly_item(new_last_item)
         clean_up(is_selected)

@@ -237,4 +237,71 @@ function M.remove_extra_overlaps(tracks, t_left, t_right)
     return #removed, removed
 end
 
+local function find_marker_by_number(id)
+    for i = 0, GetNumRegionsOrMarkers(0) - 1 do
+        local marker = GetRegionOrMarker(0, i, "")
+        if marker and GetRegionOrMarkerInfo_Value(0, marker, "B_ISREGION") ~= 1
+            and math.floor(GetRegionOrMarkerInfo_Value(0, marker, "I_NUMBER")) == id then
+            return marker
+        end
+    end
+    return nil
+end
+
+local function folder_prefix(folder)
+    local _, name = GetTrackName(folder)
+    return name:match("^(.-):") or tostring(math.floor(GetMediaTrackInfo_Value(folder, "IP_TRACKNUMBER")))
+end
+
+local function last_item_end(tracks)
+    local last = nil
+    for _, track in ipairs(tracks) do
+        for i = 0, CountTrackMediaItems(track) - 1 do
+            local item = GetTrackMediaItem(track, i)
+            local item_end = GetMediaItemInfo_Value(item, "D_POSITION") + GetMediaItemInfo_Value(item, "D_LENGTH")
+            if not last or item_end > last then last = item_end end
+        end
+    end
+    return last
+end
+
+function M.capture_source_markers(tracks, dest_folder)
+    local epsilon = 0.0001
+    if not tracks then return nil end
+    local dest_out_marker = find_marker_by_number(997)
+    if not dest_out_marker then return nil end
+    local dest_out = GetRegionOrMarkerInfo_Value(0, dest_out_marker, "D_STARTPOS")
+    local old_end = last_item_end(tracks)
+    if not old_end or old_end <= dest_out + epsilon then return nil end
+    local entries = {}
+    for _, id in ipairs({ 998, 999 }) do
+        local marker = find_marker_by_number(id)
+        if marker then
+            local pos = GetRegionOrMarkerInfo_Value(0, marker, "D_STARTPOS")
+            local _, label = GetSetRegionOrMarkerInfo_String(0, marker, "P_NAME", "", false)
+            local prefix = label:match("^(.-):")
+            local same_folder = not dest_folder or not prefix or prefix == folder_prefix(dest_folder)
+            if pos >= dest_out - epsilon and same_folder then
+                entries[#entries + 1] = { id = id, pos = pos }
+            end
+        end
+    end
+    if #entries == 0 then return nil end
+    return { tracks = tracks, old_end = old_end, entries = entries }
+end
+
+function M.restore_source_markers(state)
+    if not state then return end
+    local new_end = last_item_end(state.tracks)
+    if not new_end then return end
+    local delta = new_end - state.old_end
+    if math.abs(delta) < 0.0001 then return end
+    for _, entry in ipairs(state.entries) do
+        local marker = find_marker_by_number(entry.id)
+        if marker then
+            SetRegionOrMarkerInfo_Value(0, marker, "D_STARTPOS", entry.pos + delta)
+        end
+    end
+end
+
 return M

@@ -185,6 +185,7 @@ function main()
             { id = 997, label = "DEST-OUT" },
         })
         nudge_xfades_inside_dest_markers()
+        local source_markers = sd_xfade.capture_source_markers(sd_xfade.all_tracks())
         split_at_dest_in()
         Main_OnCommand(40625, 0)
         GoToMarker(0, 997, false)
@@ -205,6 +206,7 @@ function main()
         local first_pasted_item = get_selected_media_item_at(0)
 
         local shortened_in, shortened_out, applied_in, applied_out = create_crossfades()
+        sd_xfade.restore_source_markers(source_markers)
 
         clean_up(is_selected, dest_in, dest_out, source_in, source_out)
         Main_OnCommand(40289, 0)

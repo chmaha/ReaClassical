@@ -220,6 +220,8 @@ function main()
         nudge_xfades_inside_dest_markers()
         sd_snapshot.capture(sd_xfade.folder_tracks(GetSelectedTrack(0, 0)),
             sd_snapshot.marker_pos(996), sd_snapshot.marker_pos(997))
+        local dest_folder = GetSelectedTrack(0, 0)
+        local ripple_markers = sd_xfade.capture_ripple_markers(sd_xfade.folder_tracks(dest_folder), dest_folder)
         split_at_dest_in()
         Main_OnCommand(40625, 0)
         GoToMarker(0, 997, false)
@@ -244,6 +246,7 @@ function main()
         local first_pasted_item = get_selected_media_item_at(0)
 
         local shortened_in, shortened_out, applied_in, applied_out = create_crossfades(dest_workflow)
+        sd_xfade.restore_ripple_markers(ripple_markers)
         sd_snapshot.commit()
         if moveable_dest == 1 then move_destination_folder(src_track_number) end
 
