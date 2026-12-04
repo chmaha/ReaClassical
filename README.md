@@ -9,7 +9,7 @@ Free and open source under the GNU General Public License v3 (see `LICENSE`).
 
 - Website and downloads: https://reaclassical.com
 - Manual: https://reaclassical.com/manual/
-- Support and discussion: the ReaClassical subforum on the [REAPER forum](https://forum.cockos.com/forumdisplay.php?f=57)
+- Support and discussion: the [ReaClassical Stoat server](https://stt.gg/60CzQ9bN)
 
 ## Install ReaClassical
 
@@ -48,5 +48,5 @@ REAPER setup. Installing ReaClassical through ReaPack alone is unsupported; use 
 
 ## Contributing
 
-Bug reports and ideas are welcome on the REAPER forum or as GitHub issues. Code contributions are
+Bug reports and ideas are welcome on the Stoat server or as GitHub issues. Code contributions are
 not accepted: ReaClassical is developed by a single author.
