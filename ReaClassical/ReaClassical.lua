@@ -1,10 +1,8 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.32
+@version 27.0.33
 @changelog
-  Move markers after DEST-OUT with the ripple in S-D and 3-point edits
-  Link generic markers to their folder and announce it
-  Fix F12 stacked-item handling with crossfaded items
+  Move to Stoat for all support
 @metapackage
 @provides
   [main] ReaClassical_*.lua
