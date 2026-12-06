@@ -1057,6 +1057,103 @@ button:focus-visible {
     background: var(--color-bg-off-white);
 }
 
+.prose kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    background: var(--color-bg-off-white);
+    border: 1px solid var(--color-border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0.1em 0.4em;
+    white-space: nowrap;
+}
+
+/* ---- Changelog ---- */
+.changelog .cl-entry {
+    border-top: 1px solid var(--color-border);
+    margin-top: 2.5rem;
+    padding-top: 0.5rem;
+    scroll-margin-top: 5rem;
+}
+
+.changelog .cl-entry h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-top: 1.5rem;
+}
+
+.changelog .cl-entry h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.changelog .cl-entry h2 a:hover {
+    color: var(--color-accent);
+}
+
+.changelog .cl-entry time {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.changelog .cl-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.changelog .cl-list li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.changelog .cl-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 999px;
+    padding: 0.15rem 0;
+    border: 1px solid transparent;
+}
+
+.changelog .cl-new { background: #dcfce7; color: #14532d; border-color: #86efac; }
+.changelog .cl-improved { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+.changelog .cl-changed { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+.changelog .cl-fixed { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+.changelog .cl-docs { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+
+.changelog .cl-reset {
+    background: #fff8e1;
+    border: 1px solid #f0d78c;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.changelog code {
+    font-size: 0.9em;
+    background: var(--color-bg-off-white);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+}
+
+@media (max-width: 520px) {
+    .changelog .cl-list li {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+
+    .changelog .cl-tag {
+        justify-self: start;
+        padding: 0.15rem 0.7rem;
+    }
+}
+
 .prose .draft-note {
     background: #fff8e1;
     border: 1px solid #f0d78c;
