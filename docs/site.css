@@ -76,6 +76,12 @@ body {
     list-style: none;
 }
 
+@media (min-width: 1101px) and (max-width: 1240px) {
+    .nav-links {
+        gap: 1.4rem;
+    }
+}
+
 .nav-links a {
     color: var(--color-text-light-secondary);
     text-decoration: none;
@@ -837,6 +843,10 @@ button:focus-visible {
 
 .hero-note a {
     color: var(--color-text-light);
+}
+
+.hero-latest + .hero-note {
+    margin-top: 0.4rem;
 }
 
 .pricing-grid {
