@@ -1,8 +1,10 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.33
+@version 27.0.34
 @changelog
-  Move to Stoat for all support
+  ! Inserting automation now shows and activates the target envelope
+  ! Automation info no longer picks up non-mixer or special tracks as the destination source
+  ! Track groups are now cleared reliably on all tracks
 @metapackage
 @provides
   [main] ReaClassical_*.lua
