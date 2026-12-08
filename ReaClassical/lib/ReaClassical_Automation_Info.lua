@@ -77,9 +77,12 @@ end
 
 local function get_destination_source(mixer_track)
     if not mixer_track then return nil end
+    local _, mixer_state = GetSetMediaTrackInfo_String(mixer_track, "P_EXT:mixer", "", false)
+    local _, mixer_name = GetSetMediaTrackInfo_String(mixer_track, "P_NAME", "", false)
+    if mixer_state ~= "y" and not (mixer_name or ""):match("^M:") then return nil end
     for i = 0, CountTracks(0) - 1 do
         local t = GetTrack(0, i)
-        if is_destination_track(t) then
+        if is_destination_track(t) and not is_special_track(t) then
             for s = 0, GetTrackNumSends(t, 0) - 1 do
                 local dest = GetTrackSendInfo_Value(t, 0, s, "P_DESTTRACK")
                 if dest == mixer_track then return t end
