@@ -543,30 +543,28 @@ function media_razor_group()
 end
 
 function remove_track_groups()
-    Main_OnCommand(40296, 0)
-
-    local function remove_track_grouping(track)
-        local changed = false
-        local _, chunk = GetTrackStateChunk(track, "", false)
-
-        local new_chunk, subs = chunk:gsub("\nGROUP_FLAGS[^\n]*", "")
-        if subs > 0 then changed = true end
-        new_chunk, subs = new_chunk:gsub("\nGROUP_FLAGS_HIGH[^\n]*", "")
-        if subs > 0 then changed = true end
-
-        if changed then
-            SetTrackStateChunk(track, new_chunk, false)
-        end
-
-        return changed
-    end
+    local params = {
+        "MEDIA_EDIT_LEAD", "MEDIA_EDIT_FOLLOW", "VOLUME_LEAD", "VOLUME_FOLLOW",
+        "VOLUME_VCA_LEAD", "VOLUME_VCA_FOLLOW", "PAN_LEAD", "PAN_FOLLOW",
+        "WIDTH_LEAD", "WIDTH_FOLLOW", "MUTE_LEAD", "MUTE_FOLLOW",
+        "SOLO_LEAD", "SOLO_FOLLOW", "RECARM_LEAD", "RECARM_FOLLOW",
+        "POLARITY_LEAD", "POLARITY_FOLLOW", "AUTOMODE_LEAD", "AUTOMODE_FOLLOW",
+        "VOLUME_REVERSE", "PAN_REVERSE", "WIDTH_REVERSE", "NO_LEAD_WHEN_FOLLOW",
+        "VOLUME_VCA_FOLLOW_ISPREFX",
+    }
+    local mixer_group_offset = 96
 
     for i = -1, CountTracks(0) - 1 do
         local track = (i == -1) and GetMasterTrack(0) or GetTrack(0, i)
-        if GetMediaTrackInfo_Value(track, "I_SELECTED") == 1 then
-            remove_track_grouping(track)
+        for _, param in ipairs(params) do
+            for offset = 0, 64, 32 do
+                GetSetTrackGroupMembershipEx(track, param, offset, 0xFFFFFFFF, 0)
+            end
         end
+        GetSetTrackGroupMembershipEx(track, "MEDIA_EDIT_LEAD", mixer_group_offset, 0xFFFFFFFF, 0)
+        GetSetTrackGroupMembershipEx(track, "MEDIA_EDIT_FOLLOW", mixer_group_offset, 0xFFFFFFFF, 0)
     end
+
     Main_OnCommand(40297, 0)
 end
 
