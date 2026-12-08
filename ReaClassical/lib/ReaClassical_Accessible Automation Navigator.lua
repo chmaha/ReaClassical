@@ -513,6 +513,9 @@ local function insert_bracket(env, native)
 
     Envelope_SortPoints(env)
 
+    GetSetEnvelopeInfo_String(env, "VISIBLE", "1", true)
+    GetSetEnvelopeInfo_String(env, "ACTIVE", "1", true)
+
     local item_start = ramp_in_secs  > 0 and ramp_in_start or math.max(0, ts_start - 0.002)
     local item_end   = ramp_out_secs > 0 and (ts_end   + ramp_out_secs) or (ts_end   + 0.002)
     local ai_idx = InsertAutomationItem(env, -1, item_start, item_end - item_start)

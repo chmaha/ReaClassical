@@ -423,6 +423,9 @@ function apply_automation()
       if not env then goto continue end
     end
 
+    GetSetEnvelopeInfo_String(env, "VISIBLE", "1", true)
+    GetSetEnvelopeInfo_String(env, "ACTIVE", "1", true)
+
     local needs_scaling = target_envelope_info.type == "track" and
         (target_envelope_info.name == "Volume" or
           target_envelope_info.name == "Volume (Pre-FX)" or
