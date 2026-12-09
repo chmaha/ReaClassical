@@ -71,7 +71,7 @@ local automation_ownership = require 'ReaClassical_Automation_Ownership'
 local automation_mode     = require 'ReaClassical_Automation_Mode'
 local get_destination_source = require('ReaClassical_Automation_Info').get_destination_source
 
-local ctx                 = ImGui.CreateContext('ReaClassical Volume Automation')
+local ctx                 = ImGui.CreateContext('ReaClassical Automation')
 local window_open         = true
 
 atexit(preview.clear)
@@ -668,7 +668,7 @@ function main()
   if window_open then
     local _, FLT_MAX = ImGui.NumericLimits_Float()
     ImGui.SetNextWindowSizeConstraints(ctx, DEFAULT_W, DEFAULT_H, FLT_MAX, FLT_MAX)
-    local opened, open_ref = ImGui.Begin(ctx, "Volume Automation", window_open, ImGui.WindowFlags_AlwaysAutoResize)
+    local opened, open_ref = ImGui.Begin(ctx, "Automation", window_open, ImGui.WindowFlags_AlwaysAutoResize)
     window_open = open_ref
 
     if opened then
