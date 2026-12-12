@@ -30,6 +30,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local say = require("ReaClassical_Announce")
 local global_take = require("ReaClassical_Global_Take")
+local rank_info = require("ReaClassical_Rank_Info")
 local blemish = require("ReaClassical_Blemish")
 local enum_project_markers = require("ReaClassical_Marker_Enum")
 
@@ -2241,6 +2242,8 @@ function extract_take_from_filename(item)
 
   local _, take_name = GetSetMediaItemTakeInfo_String(take, "P_NAME", "", false)
   if not take_name or take_name == "" then return nil end
+
+  take_name = rank_info.strip_rank_prefix(take_name)
 
   local take_num = take_name:match("_T(%d+)$")
   if take_num then

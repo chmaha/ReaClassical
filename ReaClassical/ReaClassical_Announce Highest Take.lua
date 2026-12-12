@@ -25,11 +25,13 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local say = require("ReaClassical_Announce")
+local rank_info = require("ReaClassical_Rank_Info")
 
 local main, get_take_num_from_name
 
 function get_take_num_from_name(name)
     if not name or name == "" then return nil end
+    name = rank_info.strip_rank_prefix(name)
     local t = name:match("_T(%d+)$")
     if t then return tonumber(t) end
     local p = name:match("^(%d+)$")
