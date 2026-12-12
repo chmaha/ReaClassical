@@ -1,9 +1,10 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.35
+@version 27.0.36
 @changelog
-  ! Fix take number recall for ranked items
-  ~ Tweak automation window title
+  ~ Update ReaClassical always updates in place, with no separate major versions
+  ~ New installs use a folder named ReaClassical, without the version number
+  = Remove version numbers from the manual and fix the Build Edit List link
 @metapackage
 @provides
   [main] ReaClassical_*.lua
