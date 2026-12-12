@@ -1,10 +1,9 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.34
+@version 27.0.35
 @changelog
-  ! Inserting automation now shows and activates the target envelope
-  ! Automation info no longer picks up non-mixer or special tracks as the destination source
-  ! Track groups are now cleared reliably on all tracks
+  ! Fix take number recall for ranked items
+  ~ Tweak automation window title
 @metapackage
 @provides
   [main] ReaClassical_*.lua
