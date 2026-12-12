@@ -15,7 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-rcver="27"
 branch="main"
 
 base_url="https://raw.githubusercontent.com/chmaha/ReaClassical"
@@ -84,9 +83,9 @@ mkdir -p "$install_dir" || {
 
 printf "Selected installation folder: %s\n\n" "$install_dir"
 
-rcfolder="${install_dir}/ReaClassical_${rcver}"
+rcfolder="${install_dir}/ReaClassical"
 
-printf "Versions: REAPER %s (%s), ReaClassical %s\n\n" "$ver" "$arch" "$rcver"
+printf "Installing ReaClassical with REAPER %s (%s)\n\n" "$ver" "$arch"
 sleep 2
 
 

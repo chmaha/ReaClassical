@@ -18,8 +18,6 @@ $ProgressPreference = "SilentlyContinue"
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-# Version
-$rcver = "27"
 $branch = "main"
 # All payload downloads come from here; <baseUrl>/<branch>/ mirrors the public repo's branch checkouts.
 $baseUrl = "https://raw.githubusercontent.com/chmaha/ReaClassical"
@@ -95,7 +93,7 @@ switch ($systemArch) {
 # ------------------------
 Add-Type -AssemblyName System.Windows.Forms
 $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-$dialog.Description = "Choose where to install ReaClassical. A new folder named ReaClassical_$rcver will be created here."
+$dialog.Description = "Choose where to install ReaClassical. A new folder named ReaClassical will be created here."
 $dialog.ShowNewFolderButton = $true
 
 if ($dialog.ShowDialog() -ne "OK") {
@@ -113,17 +111,17 @@ function Get-RandomAlphaNum($length = 5) {
     -join ((1..$length) | ForEach-Object { $chars[(Get-Random -Minimum 0 -Maximum $chars.Length)] })
 }
 
-$finalInstallPath = Join-Path $userSelectedPath "ReaClassical_$rcver"
+$finalInstallPath = Join-Path $userSelectedPath "ReaClassical"
 $suffixApplied = $false
 
 while (Test-Path $finalInstallPath) {
     $suffix = "_" + (Get-RandomAlphaNum 5)
-    $finalInstallPath = Join-Path $userSelectedPath "ReaClassical_$rcver$suffix"
+    $finalInstallPath = Join-Path $userSelectedPath "ReaClassical$suffix"
     $suffixApplied = $true
 }
 
 if ($suffixApplied) {
-    Write-Host "Folder 'ReaClassical_$rcver' already exists. Using unique suffix..."
+    Write-Host "Folder 'ReaClassical' already exists. Using unique suffix..."
 }
 
 Write-Host "`nSelected install location: $finalInstallPath`n"
@@ -149,7 +147,7 @@ $minor = $ver.Split('.')[1]
 $tempDir = [System.IO.Path]::Combine($env:TEMP, [System.IO.Path]::GetRandomFileName())
 New-Item -Path $tempDir -ItemType Directory -Force | Out-Null
 
-$tempInstallRoot = Join-Path $tempDir "ReaClassical_$rcver"
+$tempInstallRoot = Join-Path $tempDir "ReaClassical"
 New-Item -Path $tempInstallRoot -ItemType Directory -Force | Out-Null
 
 Write-Host "Building ReaClassical in temporary workspace..."

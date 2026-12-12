@@ -17,7 +17,6 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-rcver="27"
 branch="main"
 
 base_url="https://raw.githubusercontent.com/chmaha/ReaClassical"
@@ -70,9 +69,9 @@ mkdir -p "$install_dir" || {
     exit 1
 }
 
-rcfolder="$install_dir/ReaClassical_$rcver"
+rcfolder="$install_dir/ReaClassical"
 
-printf "Versions: REAPER $ver ($arch), ReaClassical $rcver\n\n"
+printf "Installing ReaClassical with REAPER $ver ($arch)\n\n"
 sleep 2
 
 
@@ -98,7 +97,7 @@ if [ -d "$rcfolder" ]; then
     # If it exists, create a folder with a date suffix
     rcfolder="${rcfolder}_${date_suffix}"
     sleep 2
-    echo "Folder ReaClassical_${rcver} already exists. Adding unique identifier as suffix."
+    echo "Folder ReaClassical already exists. Adding unique identifier as suffix."
 fi
 sleep 2
 echo "Extracting files from REAPER archive to ${rcfolder} folder"
