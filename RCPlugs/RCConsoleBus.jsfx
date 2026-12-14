@@ -2,9 +2,12 @@ NoIndex: true
 desc:RCConsoleBus (chmaha)
 author: chmaha
 about:
-  Uses DSP from "Non-Linear Processor" by Lubomir I. Ivanov (GPL license)
-  https://raw.githubusercontent.com/chmaha/Non-linear-processor/main/nonlinear.jsfx
-  JSFX version released under GPLv3 license
+  Based on "Non-Linear Processor" by Lubomir I. Ivanov (Liteon)
+  Copyright (C) 2009, Lubomir I. Ivanov, released under the GPL
+  <http://www.gnu.org/licenses/>
+  Modified by chmaha: only the Drive control is kept, the other settings are fixed and the graphics are removed
+  This version is released under the GPLv3 license
+  NO WARRANTY IS GRANTED. THIS PLUG-IN IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTY OF ANY KIND
 
 slider1:25<0,100,0.01>Drive (%)
 
