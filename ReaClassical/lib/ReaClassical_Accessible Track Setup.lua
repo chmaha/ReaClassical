@@ -27,6 +27,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say          = require("ReaClassical_Announce")
 local cue_solo = require("ReaClassical_Cue_Solo")
 local send_mode = require("ReaClassical_Send_Mode")
+local track_delay = require("ReaClassical_Track_Delay")
 local gui_mode = require("ReaClassical_GuiMode")
 local track_rename = require("ReaClassical_Track_Rename")
 local af           = require("ReaClassical_Accessible_Focus")
@@ -567,6 +568,7 @@ local function mixer_control_shortcuts(entry)
     }
     if MC_ROUTABLE_TYPES[entry.type] then
         list[#list + 1] = { key = "R", desc = "Routing picker" }
+        list[#list + 1] = { key = "D", desc = "Set delay" }
     end
     if entry.type == "mixer" then
         list[#list + 1] = { key = "I", desc = "Announce current input" }
@@ -655,7 +657,9 @@ local function announce_mixer_status()
     local pan = format_pan(GetMediaTrackInfo_Value(track, "D_PAN"))
     local db = linear_to_db(GetMediaTrackInfo_Value(track, "D_VOL"))
     local rcm_part = ""
+    local delay_part = ""
     if MC_ROUTABLE_TYPES[entry.type] then
+        if track_delay.get(track) > 0 then delay_part = " " .. track_delay.describe(track) .. "." end
         local _, disconnect_state = GetSetMediaTrackInfo_String(track, "P_EXT:rcm_disconnect", "", false)
         local connected = disconnect_state ~= "y"
         rcm_part = " RCMASTER " .. (connected and "connected" or "disconnected") .. "."
@@ -664,9 +668,9 @@ local function announce_mixer_status()
     if entry.type == "mixer" then
         input_part = " " .. input_status_text(track):gsub("^%l", string.upper) .. "."
     end
-    say(string.format("%s. Solo %s. Mute %s. Polarity %s. Pan %s. Fader %.1f dB.%s%s",
+    say(string.format("%s. Solo %s. Mute %s. Polarity %s. Pan %s. Fader %.1f dB.%s%s%s",
         display, soloed and "on" or "off", muted and "on" or "off",
-        phase and "inverted" or "normal", pan, db, input_part, rcm_part))
+        phase and "inverted" or "normal", pan, db, delay_part, input_part, rcm_part))
 end
 
 local function has_send_to(src, dst)
@@ -1502,6 +1506,24 @@ local function handle_key(char)
             else
                 say("No routing available")
             end
+        elseif char == 100 or char == 68 then
+            if MC_ROUTABLE_TYPES[entry.type] then
+                local ok, entered = ui_input.ask(WINDOW_TITLE, WINDOW_TITLE .. " - Track Delay",
+                    track_delay.HELP, track_delay.prefill(entry.track))
+                if not ok then
+                    say("Cancelled")
+                else
+                    local ms, err = track_delay.parse(entered)
+                    if ms then
+                        Undo_BeginBlock()
+                        ok, err = track_delay.set(entry.track, ms)
+                        Undo_EndBlock("Set Track Delay", -1)
+                    end
+                    say(err or (mc_display(entry) .. ": " .. track_delay.describe(entry.track)))
+                end
+            else
+                say("No delay available")
+            end
         elseif char == 102 or char == 70 then
             mc_fx_source = entry
             mc_fx_idx = 1
@@ -1606,8 +1628,10 @@ local function handle_key(char)
                 say(dest.is_rcm and "RCMASTER is always post-fader" or "Connect first")
             else
                 local pre = send_mode.is_pre(mc_routing_source.track, dest.track)
-                run_terminal_command(mc_target_token(mc_routing_source) .. "-" .. dest.token
-                    .. (pre and "=post" or "=pre"))
+                Undo_BeginBlock()
+                send_mode.set_pre(mc_routing_source.track, dest.track, not pre)
+                Undo_EndBlock("Toggle Pre-Fader Send", -1)
+                say(dest.label .. ": " .. send_mode.label(mc_routing_source.track, dest.track))
             end
         elseif char == KEY_ESC then
             if mm_direct_entry then return false end

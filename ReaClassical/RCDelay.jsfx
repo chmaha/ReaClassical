@@ -1,0 +1,50 @@
+NoIndex: true
+desc:RCDelay (chmaha)
+author: chmaha
+about:
+  Delays a track by a fixed time, for aligning spot microphones
+  Released under GPLv3 license
+
+slider1:0<0,200,0.01>Delay (ms)
+
+@init
+MAX_MS = 200;
+size = ceil(srate * MAX_MS / 1000) + 2;
+fade_len = ceil(srate * 0.01);
+fade = 0;
+pos = 0;
+current = -1;
+freembuf(size * 64);
+memset(0, 0, size * 64);
+
+@block
+target = floor(min(max(slider1, 0), MAX_MS) * srate / 1000 + 0.5);
+current < 0 ? current = target;
+target != current && fade == 0 ? (
+  previous = current;
+  current = target;
+  fade = fade_len;
+);
+
+@sample
+read_new = pos - current;
+read_new < 0 ? read_new += size;
+fade > 0 ? (
+  read_old = pos - previous;
+  read_old < 0 ? read_old += size;
+);
+
+ch = 0;
+buf = 0;
+loop(min(num_ch, 64),
+  buf[pos] = spl(ch);
+  out = buf[read_new];
+  fade > 0 ? out += (buf[read_old] - out) * fade / fade_len;
+  spl(ch) = out;
+  buf += size;
+  ch += 1;
+);
+
+fade > 0 ? fade -= 1;
+pos += 1;
+pos >= size ? pos = 0;

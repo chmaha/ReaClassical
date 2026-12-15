@@ -27,6 +27,7 @@ package.path = package.path .. ";" .. _gm_path .. "?.lua;" .. _gm_path .. "lib/?
 local gui_mode = require("ReaClassical_GuiMode")
 local dest_only_lib = require("ReaClassical_Dest_Only")
 local send_mode = require("ReaClassical_Send_Mode")
+local track_delay = require("ReaClassical_Track_Delay")
 
 local _clara_or_debug = not _G.RC_SCRIPT_ARGS and gui_mode.accessible()
 if _clara_or_debug then
@@ -44,7 +45,7 @@ local add_mixer_track, init, draw_track_controls
 local consolidate_folders_to_first, get_hardware_outputs
 local check_dolby_atmos_beam_available, get_track_num_channels
 local get_items_at_midpoint, set_folder_tcp_visible, set_destination_only
-local get_pre_column_x, draw_pre_checkbox, apply_pre_changes
+local get_pre_column_x, draw_pre_checkbox, apply_pre_changes, draw_delay_input
 
 local imgui_exists = APIExists("ImGui_GetVersion")
 if not imgui_exists then
@@ -123,6 +124,7 @@ local selected_track = nil
 local selected_special = nil
 local sync_needed = false
 local pan_reset = {}
+local delay_edits = {}
 local new_track_name = ""
 local focus_track_input = nil
 local focus_special_input = nil
@@ -1768,6 +1770,9 @@ function main()
                         end
                         ImGui.EndPopup(ctx)
                     end
+
+                    ImGui.SameLine(ctx)
+                    draw_delay_input(aux_info.track, aux_info.has_routing)
 
                     ImGui.SameLine(ctx)
                     if aux_info.type == "listenback" or aux_info.type == "talkback" or aux_info.type == "playback" then
@@ -3507,6 +3512,9 @@ function draw_track_controls(start_idx, end_idx)
         end
 
         ImGui.SameLine(ctx)
+        draw_delay_input(track_info.mixer_track, true)
+
+        ImGui.SameLine(ctx)
         local _, track_guid = GetSetMediaTrackInfo_String(track_info.mixer_track, "GUID", "", false)
         local changed_tcp, new_tcp = ImGui.Checkbox(ctx, "TCP##tcp" .. i, mixer_tcp_visible[i])
         if changed_tcp then
@@ -3645,6 +3653,35 @@ function draw_track_controls(start_idx, end_idx)
         end
 
         ImGui.PopID(ctx)
+    end
+end
+
+function draw_delay_input(track, available)
+    local guid = GetTrackGUID(track)
+    local ms, enabled = 0, true
+    if available then ms, enabled = track_delay.get(track) end
+    ImGui.SetNextItemWidth(ctx, 70)
+    if not available then ImGui.BeginDisabled(ctx) end
+    local edited, text = ImGui.InputTextWithHint(ctx, "##delay" .. guid, "Delay",
+        delay_edits[guid] or (ms > 0 and track_delay.format(ms) or ""), ImGui.InputTextFlags_AutoSelectAll)
+    if not available then ImGui.EndDisabled(ctx) end
+    if edited then delay_edits[guid] = text end
+    if ImGui.IsItemDeactivated(ctx) then
+        if delay_edits[guid] then
+            local new_ms = delay_edits[guid]:match("^%s*$") and 0 or track_delay.parse(delay_edits[guid])
+            if new_ms and math.abs(new_ms - ms) > 0.000001 then
+                Undo_BeginBlock()
+                local ok, err = track_delay.set(track, new_ms)
+                Undo_EndBlock("Set Track Delay", -1)
+                if not ok then MB(err, "Track Delay", 0) end
+            end
+        end
+        delay_edits[guid] = nil
+    end
+    if ImGui.IsItemHovered(ctx, ImGui.HoveredFlags_AllowWhenDisabled) then
+        ImGui.SetTooltip(ctx, available
+            and "Delay" .. (enabled and "" or " (bypassed)") .. ": " .. track_delay.HELP
+            or "Delay is for mixer, aux and submix tracks")
     end
 end
 
