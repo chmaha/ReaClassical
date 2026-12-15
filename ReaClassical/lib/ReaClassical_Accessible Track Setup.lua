@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say          = require("ReaClassical_Announce")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local send_mode = require("ReaClassical_Send_Mode")
 local gui_mode = require("ReaClassical_GuiMode")
 local track_rename = require("ReaClassical_Track_Rename")
 local af           = require("ReaClassical_Accessible_Focus")
@@ -721,7 +722,7 @@ local function announce_routing(with_hint)
     local send_idx = get_adjustable_send_idx(dest)
     if send_idx then
         local db = linear_to_db(GetTrackSendInfo_Value(mc_routing_source.track, 0, send_idx, "D_VOL"))
-        level_str = string.format(", %.1f dB", db)
+        level_str = string.format(", %.1f dB, %s", db, send_mode.label(mc_routing_source.track, dest.track))
     end
     if with_hint then
         say(string.format("Routing from %s. %s: %s%s. Up or down to browse, Enter to toggle, "
@@ -737,6 +738,7 @@ local function mixer_routing_shortcuts(dest)
     if not dest.is_rcm then
         list[#list + 1] = { key = "Minus or Equals", desc = "Send level down or up (hold Shift for a finer step)" }
         list[#list + 1] = { key = "0", desc = "Send level to unity" }
+        list[#list + 1] = { key = "P", desc = "Toggle pre-fader or post-fader" }
     end
     list[#list + 1] = { key = "Escape", desc = "Go back" }
     return list
@@ -1597,6 +1599,15 @@ local function handle_key(char)
             else
                 SetTrackSendInfo_Value(mc_routing_source.track, 0, send_idx, "D_VOL", 1.0)
                 say(dest.label .. ": send unity")
+            end
+        elseif char == 112 or char == 80 then
+            local dest = mc_routing_list[mc_routing_idx]
+            if not get_adjustable_send_idx(dest) then
+                say(dest.is_rcm and "RCMASTER is always post-fader" or "Connect first")
+            else
+                local pre = send_mode.is_pre(mc_routing_source.track, dest.track)
+                run_terminal_command(mc_target_token(mc_routing_source) .. "-" .. dest.token
+                    .. (pre and "=post" or "=pre"))
             end
         elseif char == KEY_ESC then
             if mm_direct_entry then return false end

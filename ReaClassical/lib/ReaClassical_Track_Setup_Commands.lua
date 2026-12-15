@@ -33,6 +33,7 @@ local spare_track = require("ReaClassical_Spare_Track")
 local notes_track = require("ReaClassical_Notes_Track")
 local talkback_track = require("ReaClassical_Talkback_Track")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local send_mode = require("ReaClassical_Send_Mode")
 
 local M = {}
 
@@ -1182,6 +1183,30 @@ function M.try_routing_fx(cmd)
         end
         SetMediaTrackInfo_Value(track, "I_FXEN", fxall_state and 1 or 0)
         say("All FX: " .. (fxall_state and "on" or "off"))
+        return true
+    end
+
+    local mode_a, mode_b, mode = cmd:match("^([^%-/]+)-([%#@]%d*)=(p%l+)$")
+    if not mode_a then
+        mode_a, mode_b = cmd:match("^([^%-/]+)-([%#@]%d*)%?$")
+        mode = mode_a and "query"
+    end
+    if mode_a and is_target(mode_a) and (mode == "pre" or mode == "post" or mode == "query") then
+        local track_a, err_a = mixer_core.resolve_target(mode_a)
+        local track_b, err_b = mixer_core.resolve_target(mode_b)
+        if not (track_a and track_b) then
+            say(err_a or err_b or "Unknown target")
+            return true
+        end
+        local _, name_a = GetSetMediaTrackInfo_String(track_a, "P_NAME", "", false)
+        local _, name_b = GetSetMediaTrackInfo_String(track_b, "P_NAME", "", false)
+        local names = humanize_track_name(name_a) .. " to " .. humanize_track_name(name_b)
+        if not send_mode.find_send(track_a, track_b) then
+            say("No send from " .. names)
+            return true
+        end
+        if mode ~= "query" then send_mode.set_pre(track_a, track_b, mode == "pre") end
+        say("Send " .. send_mode.label(track_a, track_b) .. ": " .. names)
         return true
     end
 

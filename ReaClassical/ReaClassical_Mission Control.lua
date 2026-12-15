@@ -26,6 +26,7 @@ local _gm_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. _gm_path .. "?.lua;" .. _gm_path .. "lib/?.lua;"
 local gui_mode = require("ReaClassical_GuiMode")
 local dest_only_lib = require("ReaClassical_Dest_Only")
+local send_mode = require("ReaClassical_Send_Mode")
 
 local _clara_or_debug = not _G.RC_SCRIPT_ARGS and gui_mode.accessible()
 if _clara_or_debug then
@@ -43,6 +44,7 @@ local add_mixer_track, init, draw_track_controls
 local consolidate_folders_to_first, get_hardware_outputs
 local check_dolby_atmos_beam_available, get_track_num_channels
 local get_items_at_midpoint, set_folder_tcp_visible, set_destination_only
+local get_pre_column_x, draw_pre_checkbox, apply_pre_changes
 
 local imgui_exists = APIExists("ImGui_GetVersion")
 if not imgui_exists then
@@ -1827,7 +1829,8 @@ function main()
                                 pending_routing_changes[popup_id] = {
                                     rcm_changed = false,
                                     rcm_state = current_rcm_state,
-                                    sends = {}
+                                    sends = {},
+                                    pre = {}
                                 }
                             end
 
@@ -1841,6 +1844,7 @@ function main()
                             ImGui.Separator(ctx)
 
                             local has_destinations = false
+                            local pre_x = get_pre_column_x()
                             for _, dest_aux in ipairs(aux_submix_tracks) do
                                 if dest_aux.track ~= aux_info.track and dest_aux.has_routing then
                                     has_destinations = true
@@ -1855,6 +1859,8 @@ function main()
                                     if changed then
                                         pending_routing_changes[popup_id].sends[dest_aux.track] = new_state
                                     end
+                                    draw_pre_checkbox(pending_routing_changes[popup_id], aux_info.track,
+                                        dest_aux, new_state, pre_x)
                                 end
                             end
 
@@ -1906,6 +1912,7 @@ function main()
                                     end
                                 end
 
+                                apply_pre_changes(aux_info.track, changes)
                                 pending_routing_changes[popup_id] = nil
                             end
                         end
@@ -3538,7 +3545,8 @@ function draw_track_controls(start_idx, end_idx)
                 pending_routing_changes[i] = {
                     rcm_changed = false,
                     rcm_state = current_rcm_state,
-                    sends = {}
+                    sends = {},
+                    pre = {}
                 }
             end
 
@@ -3553,6 +3561,7 @@ function draw_track_controls(start_idx, end_idx)
             if #aux_submix_tracks == 0 then
                 ImGui.Text(ctx, "(No Aux/Submix tracks available)")
             else
+                local pre_x = get_pre_column_x()
                 for _, aux_info in ipairs(aux_submix_tracks) do
                     if aux_info.has_routing then
                         local current_state = pending_routing_changes[i].sends[aux_info.track]
@@ -3565,6 +3574,8 @@ function draw_track_controls(start_idx, end_idx)
                         if changed then
                             pending_routing_changes[i].sends[aux_info.track] = new_state
                         end
+                        draw_pre_checkbox(pending_routing_changes[i], track_info.mixer_track,
+                            aux_info, new_state, pre_x)
                     end
                 end
             end
@@ -3602,6 +3613,7 @@ function draw_track_controls(start_idx, end_idx)
                     end
                 end
 
+                apply_pre_changes(track_info.mixer_track, changes)
                 pending_routing_changes[i] = nil
             end
         end
@@ -3633,6 +3645,36 @@ function draw_track_controls(start_idx, end_idx)
         end
 
         ImGui.PopID(ctx)
+    end
+end
+
+function get_pre_column_x()
+    local widest = 0
+    for _, info in ipairs(aux_submix_tracks) do
+        if info.has_routing then
+            widest = math.max(widest, (ImGui.CalcTextSize(ctx, info.full_name)))
+        end
+    end
+    return widest + ImGui.GetFrameHeight(ctx) + 40
+end
+
+function draw_pre_checkbox(changes, src, dest_info, connected, x)
+    ImGui.SameLine(ctx, x)
+    local pre = changes.pre[dest_info.track]
+    if pre == nil then pre = send_mode.is_pre(src, dest_info.track) end
+    if not connected then ImGui.BeginDisabled(ctx) end
+    local changed, new_pre = ImGui.Checkbox(ctx, "Pre##pre" .. GetTrackGUID(dest_info.track), connected and pre)
+    if not connected then ImGui.EndDisabled(ctx) end
+    if changed then changes.pre[dest_info.track] = new_pre end
+    if ImGui.IsItemHovered(ctx, ImGui.HoveredFlags_AllowWhenDisabled) then
+        ImGui.SetTooltip(ctx, connected and "Pre-fader send (after FX, ignores this track's fader)"
+            or "Tick the destination first")
+    end
+end
+
+function apply_pre_changes(src, changes)
+    for dest_track, pre in pairs(changes.pre) do
+        send_mode.set_pre(src, dest_track, pre)
     end
 end
 
