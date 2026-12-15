@@ -24,7 +24,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
-local say = require("ReaClassical_Announce")
+local say_after_dialog = require("ReaClassical_Announce_After_Dialog")
 local humanize_timestr = require("ReaClassical_Time_Naming")
 local position_context = require("ReaClassical_Position_Context")
 
@@ -87,7 +87,7 @@ function M.jump_to_time(dialog_title, first_position, combined_length)
 
     SetEditCurPos(cursor_position, true, false)
     local context = position_context.describe(cursor_position)
-    say("Jumped to " .. humanize_timestr(format_timestr_pos(cursor_position, "", -1))
+    say_after_dialog("Jumped to " .. humanize_timestr(format_timestr_pos(cursor_position, "", -1))
         .. (context and (", " .. context) or ""))
 end
 

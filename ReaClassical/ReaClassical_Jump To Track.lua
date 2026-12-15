@@ -24,7 +24,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
-local say = require("ReaClassical_Announce")
+local say_after_dialog = require("ReaClassical_Announce_After_Dialog")
 
 local retval, user_input = GetUserInputs("ReaClassical: Jump to Track", 1, "Track:,extrawidth=300", "")
 if not retval then return end
@@ -39,11 +39,11 @@ if GetExtState("ReaClassical", "MixerMode") == "1" then
     for _, t in ipairs(mm.get_special_tracks_list()) do
         if mm.get_label(t):lower():find(query, 1, true) then
             mm.set_current_target(t)
-            say(mm.get_label(t) .. ", " .. mm.format_peak(t) .. mm.status_suffix(t))
+            say_after_dialog(mm.get_label(t) .. ", " .. mm.format_peak(t) .. mm.status_suffix(t))
             return
         end
     end
-    say("No special track found matching: " .. user_input)
+    say_after_dialog("No special track found matching: " .. user_input)
     return
 end
 
@@ -53,13 +53,13 @@ local humanize_track_name = require("ReaClassical_Track_Naming")
 
 local selected = GetSelectedTrack(0, 0)
 if not selected then
-    say("No track selected")
+    say_after_dialog("No track selected")
     return
 end
 
 local parent, parent_idx = folder_scan.get_folder_parent(selected)
 if not parent then
-    say("Not in a ReaClassical folder")
+    say_after_dialog("Not in a ReaClassical folder")
     return
 end
 
@@ -73,8 +73,8 @@ for _, entry in ipairs(folder_scan.get_folder_tracks(parent, parent_idx)) do
     if humanize_track_name(name):lower():find(query, 1, true) then
         SetOnlyTrackSelected(entry.track)
         TrackList_AdjustWindows(false)
-        say(humanize_track_name(name))
+        say_after_dialog(humanize_track_name(name))
         return
     end
 end
-say("No track found matching: " .. user_input)
+say_after_dialog("No track found matching: " .. user_input)

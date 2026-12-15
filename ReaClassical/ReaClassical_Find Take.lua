@@ -25,6 +25,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local say = require("ReaClassical_Announce")
+local say_after_dialog = require("ReaClassical_Announce_After_Dialog")
 local rank_info = require("ReaClassical_Rank_Info")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
@@ -278,7 +279,7 @@ function main()
                     _, take_name = GetSetMediaItemTakeInfo_String(take, "P_NAME", "", false)
                 end
                 local global_prefix = global_num and ("Global take " .. global_num .. ", ") or ""
-                say(global_prefix .. humanize_take_phrase(take_name, found_take_num)
+                say_after_dialog(global_prefix .. humanize_take_phrase(take_name, found_take_num)
                     .. rank_info.rank_announce_suffix(found_item)
                     .. " found" .. (label ~= "" and (" in " .. label) or "")
                     .. (armed_folder and (". " .. get_folder_label(armed_folder) .. " still armed"
