@@ -1,8 +1,11 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.38
+@version 27.0.39
 @changelog
-  ! Jump to Time, Find Take and Jump to Track announcements are no longer lost when the dialog closes
+  = Document track delay and pre-fader sends, with a new Mission Control screenshot
+  + Track delay for mixer, aux and submix tracks, with new RCDelay plugin
+  + Pre-fader/post-fader option for sends to aux and submix tracks
+  ! Mixer snapshots match FX by plugin instead of slot, and keep each send's pre/post-fader mode
 @metapackage
 @provides
   [main] ReaClassical_*.lua
