@@ -1,10 +1,12 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.36
+@version 27.0.37
 @changelog
-  ~ Update ReaClassical always updates in place, with no separate major versions
-  ~ New installs use a folder named ReaClassical, without the version number
-  = Remove version numbers from the manual and fix the Build Edit List link
+  ~ Jump to Time announces which take you landed in or between
+  ! Previous/next item moves from the edit cursor instead of a take selected elsewhere
+  ! Find Take keeps the recording folder armed in vertical workflow and F9 returns to it
+  ! Find Take no longer disarms the current folder when the take is in that folder
+  ! F9 during playback just stops instead of treating it as the end of a recording
 @metapackage
 @provides
   [main] ReaClassical_*.lua
