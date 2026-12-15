@@ -165,6 +165,37 @@
 <p>Insert Automation (<kbd>I</kbd>) and Edit Automation (<kbd>Ctrl+I</kbd>) open keyboard-driven windows, the Automation Navigator and Accessible Edit Automation, in which you move between tracks, envelopes and values, and hear the level you are choosing while you dial it in.</p>
 </div>
 <p><img alt="Automation Dialog" src="/manual/images/automation.png" /></p>
+<h3 id="track-delay">Track Delay</h3>
+<p>Use the <strong>Delay</strong> box on any mixer, aux or submix row in Mission Control to delay that track, for example to line up a spot microphone with the main pair. Type a value and press <kbd>Enter</kbd>:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5</code> or <code>5ms</code></td>
+<td>5 milliseconds</td>
+</tr>
+<tr>
+<td><code>3.4m</code></td>
+<td>The time sound takes to travel 3.4 metres (about 9.9 ms)</td>
+</tr>
+<tr>
+<td><code>150s</code></td>
+<td>150 samples at the project sample rate</td>
+</tr>
+</tbody>
+</table>
+<p>The value is always shown in milliseconds, and the longest delay is 200 ms. To line up a spot microphone, measure its distance from the main pair and enter that in metres as a starting point, then adjust by ear.</p>
+<p>The first time you set a delay, ReaClassical adds its <strong>RCDelay</strong> plugin in the first FX slot of the track. If you move the plugin, ReaClassical keeps using it where it is. Setting the delay to 0 leaves the plugin in place, where it has no effect.</p>
+<p>Mixer snapshots that recall FX also recall the delay stored with them. If you change a delay after setting snapshots, update those snapshots too.</p>
+<div class="admonition accessibility">
+<p class="admonition-title">Screen reader users (Clara)</p>
+<p>Press <kbd>D</kbd> on a track in Track Setup's Mixer Control, or <kbd>Alt+D</kbd> in Mixer Mode. See <a href="/manual/accessibility/mixing-with-a-screen-reader/#track-delay">Track Delay</a>.</p>
+</div>
 <h3 id="general-mixing-workflow-suggestions">General Mixing Workflow Suggestions</h3>
 <ul>
 <li>Set piece-by-piece "scenes" using the Mixer Snapshots Manager adjusting mixer tracks, aux and submix controls and any FX parameters.</li>

@@ -153,7 +153,7 @@
 <p>Additionally you can use Mission Control to optionally: </p>
 <ul>
 <li>Reach other important ReaClassical windows via a button click</li>
-<li>Add FX, set volume, panning, mute/solo</li>
+<li>Add FX, set volume, panning, mute/solo and <a href="/manual/workflows/mixing/#track-delay">delay</a></li>
 </ul>
 <div class="admonition accessibility">
 <p class="admonition-title">Screen reader users (Clara)</p>
@@ -163,14 +163,14 @@
 <p>In a vertical workflow, the <kbd>Folder Visibility</kbd> button lists every folder with a checkbox to show or hide it in the arrange window. Once editing is done, click <kbd>Destination Only</kbd> to hide all source folders at once, and <kbd>Show All</kbd> to bring them back. Set "D: track height (px)" to resize the destination tracks when you click <kbd>Destination Only</kbd> (for example 200 to 300 pixels for comfortable navigation and edit refinement). <kbd>Show All</kbd> restores their previous heights. Leave the height at 0 to keep the current heights. Both are also available as actions, <strong>Destination Only</strong> (<kbd>Ctrl+Alt+D</kbd>) and <strong>Show All Folders</strong> (<kbd>Alt+Shift+D</kbd>), so you can put them on a shortcut or a control surface such as a Stream Deck. They use the same height setting and work whether or not Mission Control is open.</p>
 <h3 id="special-tracks">Special Tracks</h3>
 <p>Special tracks live alongside the mixer tracks rather than inside your folders. Add them with the Mission Control <kbd>Add Special Tracks</kbd> button: enter how many of each you want and press <kbd>OK</kbd>. You can add up to 99 each of aux, submix and reference tracks, but only one each of room tone, live bounce, listenback, talkback, playback and notes (the dialog shows "(already exists)" once you have one). The live bounce option only appears in a horizontal workflow.</p>
-<p>Once added, each special track is listed in the Mission Control Special Tracks section with mute, solo, pan and volume controls, a TCP checkbox to show it in the arrange window, a Routing button, an FX button and a delete button (RCMASTER itself cannot be deleted). Aux, submix and reference tracks can also be renamed there, and aux and submix tracks can be moved left or right in the mixer with the arrow buttons.</p>
+<p>Once added, each special track is listed in the Mission Control Special Tracks section with mute, solo, pan and volume controls, a delay box (aux and submix only), a TCP checkbox to show it in the arrange window, a Routing button, an FX button and a delete button (RCMASTER itself cannot be deleted). Aux, submix and reference tracks can also be renamed there, and aux and submix tracks can be moved left or right in the mixer with the arrow buttons.</p>
 <h4 id="aux-and-submix-tracks">Aux and Submix Tracks</h4>
 <p>Aux (<code>@</code>) and submix (<code>#</code>) tracks are busses that appear in the mixer only, unless you tick their TCP checkbox. Each feeds RCMASTER. ReaClassical treats them in the same way, so the difference is in how you use them:</p>
 <ul>
 <li>Use an <strong>aux</strong> for effects shared by many tracks, such as a reverb bus.</li>
 <li>Use a <strong>submix</strong> to collect related tracks, such as all the microphones on one orchestral section, so you can balance them together.</li>
 </ul>
-<p>To send a mixer track to an aux or submix, click the mixer track's <kbd>Routing</kbd> button in Mission Control and tick the destination. Untick RCMASTER there if the track should only reach the master bus via a submix. An aux or submix has its own Routing button too, so you can route one aux or submix into another as well as to RCMASTER.</p>
+<p>To send a mixer track to an aux or submix, click the mixer track's <kbd>Routing</kbd> button in Mission Control and tick the destination. Untick RCMASTER there if the track should only reach the master bus via a submix. An aux or submix has its own Routing button too, so you can route one aux or submix into another as well as to RCMASTER. Tick <strong>Pre</strong> next to a destination to make that send pre-fader: it is taken after the track's FX but ignores its fader. The send to RCMASTER is always post-fader.</p>
 <h4 id="room-tone-track">Room Tone Track</h4>
 <p>A single room tone track sits before RCMASTER, is shown in the arrange window and feeds RCMASTER. When you add it, ReaClassical imports <code>roomtone.wav</code> from your project's media folder onto it if one exists. Creating CD markers then trims the room tone to the length of the album and adds the fades. See <a href="/manual/reference/room-tone-generation/">Room Tone Generation</a> and the room tone notes in the mastering section.</p>
 <h4 id="reference-track">Reference Track</h4>
