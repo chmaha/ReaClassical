@@ -28,9 +28,10 @@ local say = require("ReaClassical_Announce")
 local rank_info = require("ReaClassical_Rank_Info")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local find_return = require("ReaClassical_Find_Take_Return")
 
 local main, select_midpoint_peers, session_matches, get_folder_label, solo, sync_playhead
-local update_rec_arm
+local keep_monitors_armed
 
 function get_folder_label(track)
     if not track then return "" end
@@ -89,6 +90,7 @@ function main()
     local _, session_name = GetProjExtState(0, "ReaClassical", "SessionNameSearch")
 
     local num_of_items = CountMediaItems(0)
+    local previous_pos = GetCursorPosition()
 
     local function select_found(item)
         local item_start = GetMediaItemInfo_Value(item, "D_POSITION")
@@ -261,9 +263,14 @@ function main()
             end
         else
             if found then
-                solo()
-                sync_playhead()
+                local armed_folder, armed_muted = solo(found_item)
                 local found_track = GetSelectedTrack(0, 0)
+                if not armed_folder then
+                    find_return.clear()
+                elseif GetPlayState() & 4 == 0 then
+                    find_return.save(found_track, previous_pos)
+                end
+                sync_playhead()
                 local label = get_folder_label(found_track)
                 local take = found_item and GetActiveTake(found_item)
                 local take_name
@@ -273,7 +280,9 @@ function main()
                 local global_prefix = global_num and ("Global take " .. global_num .. ", ") or ""
                 say(global_prefix .. humanize_take_phrase(take_name, found_take_num)
                     .. rank_info.rank_announce_suffix(found_item)
-                    .. " found" .. (label ~= "" and (" in " .. label) or ""))
+                    .. " found" .. (label ~= "" and (" in " .. label) or "")
+                    .. (armed_folder and (". " .. get_folder_label(armed_folder) .. " still armed"
+                        .. (armed_muted and " but muted" or "")) or ""))
             end
             break
         end
@@ -336,13 +345,17 @@ function select_midpoint_peers(sel_track)
     SetTrackSelected(GetTrack(0, folder_start), true)
 end
 
-function solo()
+function solo(found_item)
     local cache = track_scan.build()
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
 
     local selected_track = GetSelectedTrack(0, 0)
-    update_rec_arm(cache, selected_track and cache.parent[selected_track])
+    keep_monitors_armed(cache)
+    local armed_folder = find_return.armed_folder(cache)
+    if armed_folder == selected_track then armed_folder = nil end
+    local armed_muted = armed_folder and find_return.has_items_after(cache, armed_folder,
+        GetMediaItemInfo_Value(found_item, "D_POSITION"))
     local parent = selected_track and GetMediaTrackInfo_Value(selected_track, "I_FOLDERDEPTH") or 0
 
     for i = 0, CountTracks(0) - 1, 1 do
@@ -375,6 +388,9 @@ function solo()
             elseif IsTrackSelected(track) then
                 set_track_value(track, "I_SOLO", 0)
                 set_track_value(track, "B_MUTE", 0)
+            elseif armed_folder and not armed_muted and cache.parent[track] == armed_folder then
+                set_track_value(track, "B_MUTE", 0)
+                set_track_value(track, "I_SOLO", 0)
             elseif IsTrackSelected(track) == false and GetParentTrack(track) ~= selected_track then
                 set_track_value(track, "B_MUTE", 1)
                 set_track_value(track, "I_SOLO", 0)
@@ -414,19 +430,15 @@ function solo()
             set_track_value(track, "I_SOLO", 0)
         end
     end
+
+    return armed_folder, armed_muted
 end
 
-function update_rec_arm(cache, folder)
-    local set_track_value = track_write.set_track_value
-    local is_recording = GetPlayState() & 4 == 4
-
+function keep_monitors_armed(cache)
     for i = 0, CountTracks(0) - 1 do
         local track = GetTrack(0, i)
         if cache.tags[track].listenback or cache.tags[track].talkback then
-            set_track_value(track, "I_RECARM", 1)
-        elseif folder and not is_recording and not cache.is_special[track]
-            and cache.parent[track] ~= folder then
-            set_track_value(track, "I_RECARM", 0)
+            track_write.set_track_value(track, "I_RECARM", 1)
         end
     end
 end

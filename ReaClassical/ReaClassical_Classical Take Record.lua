@@ -40,6 +40,7 @@ local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
 local global_take = require("ReaClassical_Global_Take")
 local spare_track = require("ReaClassical_Spare_Track")
+local find_return = require("ReaClassical_Find_Take_Return")
 
 local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
 local ref_is_guide = 0
@@ -104,6 +105,7 @@ function main()
             return
         end
 
+        find_return.clear()
         Main_OnCommand(40297, 0)
         SetTrackSelected(recording_folder, true)
 
@@ -212,6 +214,11 @@ function main()
     end
 
     local first_selected = GetSelectedTrack(0, 0)
+    local return_folder = find_return.consume(track_scan.build(), first_selected)
+    if return_folder then
+        SetOnlyTrackSelected(return_folder)
+        first_selected = return_folder
+    end
     if not first_selected then
         local target_index = (workflow == "Vertical") and 2 or 1
         local folder_count = 0
