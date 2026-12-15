@@ -29,6 +29,7 @@ local xfu = require("ReaClassical_XFM_Utils")
 local rank_info = require("ReaClassical_Rank_Info")
 local active_folder = require("ReaClassical_Active_Folder")
 local automation_ownership = require("ReaClassical_Automation_Ownership")
+local item_navigation = require("ReaClassical_Item_Navigation")
 
 local main, move_to_next_item, get_selected_media_item_at, announce_current_item
 local navigate_xfade, sync_playhead, sync_active_folder
@@ -228,47 +229,7 @@ end
 
 function move_to_next_item()
     automation_ownership.deselect_all_automation_items()
-    local item = get_selected_media_item_at(0)
-    if not item then
-        Main_OnCommand(40417, 0)
-        Main_OnCommand(40034, 0)
-        return
-    end
-
-    local item_pos = GetMediaItemInfo_Value(item, "D_POSITION")
-    local item_len = GetMediaItemInfo_Value(item, "D_LENGTH")
-    local item_end = item_pos + item_len
-    local cursor_pos = GetCursorPosition()
-    local eps = 0.00001
-
-    if cursor_pos < item_end - eps then
-        Main_OnCommand(40417, 0)
-        Main_OnCommand(40034, 0)
-        return
-    end
-
-    local track = GetMediaItem_Track(item)
-    local item_count = CountTrackMediaItems(track)
-    local item_idx = nil
-    for i = 0, item_count - 1 do
-        if GetTrackMediaItem(track, i) == item then
-            item_idx = i
-            break
-        end
-    end
-
-    if item_idx == nil or item_idx >= item_count - 1 then
-        Main_OnCommand(40417, 0)
-        Main_OnCommand(40034, 0)
-        return
-    end
-
-    local next_item = GetTrackMediaItem(track, item_idx + 1)
-    local next_pos = GetMediaItemInfo_Value(next_item, "D_POSITION")
-    Main_OnCommand(40289, 0)
-    SetMediaItemSelected(next_item, true)
-    SetEditCurPos(next_pos, true, false)
-    Main_OnCommand(40034, 0)
+    item_navigation.step(1)
 end
 
 function navigate_xfade(direction)

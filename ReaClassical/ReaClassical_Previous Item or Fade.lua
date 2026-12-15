@@ -29,6 +29,7 @@ local xfu = require("ReaClassical_XFM_Utils")
 local rank_info = require("ReaClassical_Rank_Info")
 local active_folder = require("ReaClassical_Active_Folder")
 local automation_ownership = require("ReaClassical_Automation_Ownership")
+local item_navigation = require("ReaClassical_Item_Navigation")
 
 local main, move_to_item, get_selected_media_item_at, announce_current_item
 local navigate_xfade, sync_playhead, sync_active_folder
@@ -314,19 +315,7 @@ end
 
 function move_to_item()
     automation_ownership.deselect_all_automation_items()
-    local item = get_selected_media_item_at(0)
-    local item_start
-    if item then
-        item_start = GetMediaItemInfo_Value(item, "D_POSITION")
-    end
-    local cursor_position = GetCursorPosition()
-    if item_start and cursor_position > item_start then
-        Main_OnCommand(40416, 0)
-        Main_OnCommand(40416, 0)
-    else
-        Main_OnCommand(40416, 0)
-    end
-    Main_OnCommand(40034, 0)
+    item_navigation.step(-1)
 end
 
 function get_selected_media_item_at(index)
