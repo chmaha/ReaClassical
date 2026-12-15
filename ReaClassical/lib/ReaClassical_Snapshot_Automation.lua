@@ -25,6 +25,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local snap_info = require("ReaClassical_Mixer_Snapshot_Info")
+local engine = require("ReaClassical_Snapshot_Engine")
 local automation_ownership = require("ReaClassical_Automation_Ownership")
 local automation_mode = require("ReaClassical_Automation_Mode")
 
@@ -216,8 +217,10 @@ function M.convert_snapshots_to_automation()
             { pos = snap_pos, value = track_state.width, snap_idx = snap_idx })
         end
 
-        if flags.fx then
-          for fx_idx, fx in pairs(track_state.fx_chain) do
+        local fx_track = flags.fx and snap_info.find_track_by_guid(track_guid)
+        if fx_track then
+          for saved_idx, fx_idx in pairs(engine.map_fx_chain(fx_track, track_state.fx_chain)) do
+            local fx = track_state.fx_chain[saved_idx]
             if not param_changes[track_guid].fx[fx_idx] then
               param_changes[track_guid].fx[fx_idx] = {}
             end

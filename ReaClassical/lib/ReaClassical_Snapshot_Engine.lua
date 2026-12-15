@@ -232,6 +232,7 @@ function M.get_track_state(track)
         local fx = {}
         fx.enabled = TrackFX_GetEnabled(track, i)
         fx.name = select(2, TrackFX_GetFXName(track, i, ""))
+        fx.guid = TrackFX_GetFXGUID(track, i)
         fx.params = {}
         local param_count = TrackFX_GetNumParams(track, i)
         for p = 0, param_count - 1 do
@@ -247,6 +248,7 @@ function M.get_track_state(track)
         send.volume = GetTrackSendInfo_Value(track, 0, i, "D_VOL")
         send.pan = GetTrackSendInfo_Value(track, 0, i, "D_PAN")
         send.mute = GetTrackSendInfo_Value(track, 0, i, "B_MUTE")
+        send.mode = GetTrackSendInfo_Value(track, 0, i, "I_SENDMODE")
         send.dest_guid = GetTrackGUID(BR_GetMediaTrackSendInfo_Track(track, 0, i, 1))
         state.sends[i] = send
     end
@@ -265,6 +267,62 @@ function M.get_track_state(track)
     return state
 end
 
+function M.map_fx_chain(track, fx_chain)
+    local saved = {}
+    for saved_idx in pairs(fx_chain) do saved[#saved + 1] = saved_idx end
+    table.sort(saved)
+
+    local current = {}
+    for i = 0, TrackFX_GetCount(track) - 1 do
+        current[i] = {
+            guid = TrackFX_GetFXGUID(track, i),
+            name = select(2, TrackFX_GetFXName(track, i, "")),
+            param_count = TrackFX_GetNumParams(track, i),
+        }
+    end
+
+    local map, claimed = {}, {}
+    local function claim(saved_idx, idx)
+        map[saved_idx] = idx
+        claimed[idx] = true
+    end
+
+    for _, saved_idx in ipairs(saved) do
+        local guid = fx_chain[saved_idx].guid
+        if guid then
+            for i = 0, #current do
+                if current[i] and not claimed[i] and current[i].guid == guid then
+                    claim(saved_idx, i)
+                    break
+                end
+            end
+        end
+    end
+
+    for _, saved_idx in ipairs(saved) do
+        if not map[saved_idx] then
+            for i = 0, #current do
+                if current[i] and not claimed[i] and current[i].name == fx_chain[saved_idx].name then
+                    claim(saved_idx, i)
+                    break
+                end
+            end
+        end
+    end
+
+    for _, saved_idx in ipairs(saved) do
+        local fx = fx_chain[saved_idx]
+        local slot = current[saved_idx]
+        if not map[saved_idx] and not fx.guid and slot and not claimed[saved_idx] then
+            local saved_count = 0
+            for _ in pairs(fx.params) do saved_count = saved_count + 1 end
+            if saved_count == slot.param_count then claim(saved_idx, saved_idx) end
+        end
+    end
+
+    return map
+end
+
 function M.apply_track_state(track, state, flags)
     if not track then return end
     if flags.volume then SetMediaTrackInfo_Value(track, "D_VOL", state.volume) end
@@ -276,12 +334,11 @@ function M.apply_track_state(track, state, flags)
         SetMediaTrackInfo_Value(track, "D_WIDTH", state.width)
     end
     if flags.fx then
-        for fx_idx, fx in pairs(state.fx_chain) do
-            if TrackFX_GetCount(track) > fx_idx then
-                TrackFX_SetEnabled(track, fx_idx, fx.enabled)
-                for p, v in pairs(fx.params) do
-                    TrackFX_SetParam(track, fx_idx, p, v)
-                end
+        for saved_idx, fx_idx in pairs(M.map_fx_chain(track, state.fx_chain)) do
+            local fx = state.fx_chain[saved_idx]
+            TrackFX_SetEnabled(track, fx_idx, fx.enabled)
+            for p, v in pairs(fx.params) do
+                TrackFX_SetParam(track, fx_idx, p, v)
             end
         end
     end
@@ -296,7 +353,12 @@ function M.apply_track_state(track, state, flags)
     end
     if flags.routing and state.sends then
         local n = GetTrackNumSends(track, 0)
-        for i = n - 1, 0, -1 do RemoveTrackSend(track, 0, i) end
+        local current_modes = {}
+        for i = n - 1, 0, -1 do
+            local dest_guid = GetTrackGUID(BR_GetMediaTrackSendInfo_Track(track, 0, i, 1))
+            current_modes[dest_guid] = GetTrackSendInfo_Value(track, 0, i, "I_SENDMODE")
+            RemoveTrackSend(track, 0, i)
+        end
         local rcmaster_guid = nil
         for i = 0, CountTracks(0) - 1 do
             local tr = GetTrack(0, i)
@@ -314,6 +376,8 @@ function M.apply_track_state(track, state, flags)
                     SetTrackSendInfo_Value(track, 0, idx, "D_VOL", send.volume)
                     SetTrackSendInfo_Value(track, 0, idx, "D_PAN", send.pan)
                     SetTrackSendInfo_Value(track, 0, idx, "B_MUTE", send.mute)
+                    SetTrackSendInfo_Value(track, 0, idx, "I_SENDMODE",
+                        send.mode or current_modes[send.dest_guid] or 0)
                     if rcmaster_guid and send.dest_guid == rcmaster_guid then
                         has_rcm = true
                     end

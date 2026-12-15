@@ -58,7 +58,6 @@ package.path = ImGui_GetBuiltinPath() .. '/?.lua;' .. script_path .. 'lib/?.lua;
 local ImGui     = require 'imgui' '0.10'
 local snap_info = require 'ReaClassical_Mixer_Snapshot_Info'
 local engine = require 'ReaClassical_Snapshot_Engine'
-local cue_solo = require("ReaClassical_Cue_Solo")
 local snap_automation = require 'ReaClassical_Snapshot_Automation'
 
 local ctx                     = ImGui.CreateContext(script_name)
@@ -192,53 +191,7 @@ function check_for_automation_on_special_tracks()
 end
 
 function get_track_state(track)
-  local state = {}
-  state.volume = GetMediaTrackInfo_Value(track, "D_VOL")
-  state.pan = GetMediaTrackInfo_Value(track, "D_PAN")
-  state.mute = GetMediaTrackInfo_Value(track, "B_MUTE")
-  state.solo = cue_solo.applies_to(track) and (cue_solo.is_soloed(track) and 2 or 0)
-      or GetMediaTrackInfo_Value(track, "I_SOLO")
-  state.phase = GetMediaTrackInfo_Value(track, "B_PHASE")
-  state.width = GetMediaTrackInfo_Value(track, "D_WIDTH")
-  state.guid = GetTrackGUID(track)
-
-  state.fx_chain = {}
-  local fx_count = TrackFX_GetCount(track)
-  for i = 0, fx_count - 1 do
-    local fx = {}
-    fx.enabled = TrackFX_GetEnabled(track, i)
-    fx.name = select(2, TrackFX_GetFXName(track, i, ""))
-    fx.params = {}
-    local param_count = TrackFX_GetNumParams(track, i)
-    for p = 0, param_count - 1 do
-      fx.params[p] = TrackFX_GetParam(track, i, p)
-    end
-    state.fx_chain[i] = fx
-  end
-
-  state.sends = {}
-  local send_count = GetTrackNumSends(track, 0)
-  for i = 0, send_count - 1 do
-    local send = {}
-    send.volume = GetTrackSendInfo_Value(track, 0, i, "D_VOL")
-    send.pan = GetTrackSendInfo_Value(track, 0, i, "D_PAN")
-    send.mute = GetTrackSendInfo_Value(track, 0, i, "B_MUTE")
-    send.dest_guid = GetTrackGUID(BR_GetMediaTrackSendInfo_Track(track, 0, i, 1))
-    state.sends[i] = send
-  end
-
-  state.hw_outs = {}
-  local hw_out_count = GetTrackNumSends(track, 1)
-  for i = 0, hw_out_count - 1 do
-    local hw_out = {}
-    hw_out.volume = GetTrackSendInfo_Value(track, 1, i, "D_VOL")
-    hw_out.pan = GetTrackSendInfo_Value(track, 1, i, "D_PAN")
-    hw_out.mute = GetTrackSendInfo_Value(track, 1, i, "B_MUTE")
-    hw_out.channel = GetTrackSendInfo_Value(track, 1, i, "I_DSTCHAN")
-    state.hw_outs[i] = hw_out
-  end
-
-  return state
+  return engine.get_track_state(track)
 end
 
 function find_track_by_GUID(guid)
