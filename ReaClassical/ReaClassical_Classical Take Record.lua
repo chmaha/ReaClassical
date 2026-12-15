@@ -95,11 +95,12 @@ function main()
     PreventUIRefresh(1)
 
     if GetPlayState() ~= 0 then
-        local recording_folder = find_recording_folder()
+        local is_recording = GetPlayState() & 4 == 4
+        local recording_folder = is_recording and find_recording_folder()
         if not recording_folder then
             Main_OnCommand(40667, 0)
             PreventUIRefresh(-1)
-            say("Recording Stopped")
+            say(is_recording and "Recording Stopped" or "Playback stopped")
             return
         end
 
