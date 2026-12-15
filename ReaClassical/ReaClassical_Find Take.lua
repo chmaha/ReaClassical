@@ -30,6 +30,7 @@ local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
 
 local main, select_midpoint_peers, session_matches, get_folder_label, solo, sync_playhead
+local update_rec_arm
 
 function get_folder_label(track)
     if not track then return "" end
@@ -340,14 +341,8 @@ function solo()
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
 
-    Main_OnCommand(40491, 0)
-    for i = 0, CountTracks(0) - 1 do
-        local track = GetTrack(0, i)
-        if cache.tags[track].listenback or cache.tags[track].talkback then
-            set_track_value(track, "I_RECARM", 1)
-        end
-    end
     local selected_track = GetSelectedTrack(0, 0)
+    update_rec_arm(cache, selected_track and cache.parent[selected_track])
     local parent = selected_track and GetMediaTrackInfo_Value(selected_track, "I_FOLDERDEPTH") or 0
 
     for i = 0, CountTracks(0) - 1, 1 do
@@ -417,6 +412,21 @@ function solo()
         if rcmaster_state then
             set_track_value(track, "B_MUTE", 0)
             set_track_value(track, "I_SOLO", 0)
+        end
+    end
+end
+
+function update_rec_arm(cache, folder)
+    local set_track_value = track_write.set_track_value
+    local is_recording = GetPlayState() & 4 == 4
+
+    for i = 0, CountTracks(0) - 1 do
+        local track = GetTrack(0, i)
+        if cache.tags[track].listenback or cache.tags[track].talkback then
+            set_track_value(track, "I_RECARM", 1)
+        elseif folder and not is_recording and not cache.is_special[track]
+            and cache.parent[track] ~= folder then
+            set_track_value(track, "I_RECARM", 0)
         end
     end
 end
