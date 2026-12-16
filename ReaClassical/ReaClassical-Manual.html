@@ -1256,7 +1256,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <p>ReaClassical can now be used from start to finish by a blind or low-vision engineer, with no mouse. Several parts of this are handy for sighted users too.</p>
 <ul>
 <li><strong>Clara</strong>, a REAPER extension for Windows and macOS, lets ReaClassical speak through your screen reader. Install it by typing <code>clara</code> in the Terminal</li>
-<li><strong>Accessible windows</strong> replace the mouse-driven ones (Create Project, Track Setup, Smart Import, Preferences, Notes, DDP Metadata Editor, Mixer Snapshots and more). Sighted collaborators can switch any of them back with Toggle GUI Mode (<kbd>Ctrl+Alt+Shift+G</kbd>)</li>
+<li><strong>Accessible windows</strong> replace the mouse-driven ones (Create Project, Track Setup, Smart Import, Preferences, Notes, DDP Metadata Editor, Mixer Snapshots and more). Sighted collaborators can switch any of them back with Toggle GUI Mode (<kbd>Ctrl+U</kbd>)</li>
 <li><strong>Announcements</strong> for take number, timeline position, items in a folder, RCMASTER peak and more, with <kbd>!</kbd> to repeat the last one</li>
 <li><strong>Menu Help</strong> (<kbd>Ctrl+Alt+Shift+H</kbd>) reads out the ReaClassical menu with the shortcut for each item</li>
 <li><strong>Marker safety</strong>: with Clara installed, placing a source or destination IN marker after the existing OUT marker deletes that OUT marker and tells you, instead of leaving a broken pair</li>
@@ -1340,7 +1340,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <ul>
 <li>Mixer Snapshots has a <strong>Background auto-recall</strong> option, so snapshots keep recalling after you close the window</li>
 <li><strong>Insert Automation</strong> (<kbd>I</kbd>) works on a time selection, can stay open for several adjustments in a row, and switches on <strong>automation mode</strong> automatically (source folders locked, ripple on all tracks). Toggle it yourself with <kbd>Shift+I</kbd> or the new <strong>A</strong> button on the main toolbar, which lights up and animates while the mode is on. In horizontal workflow only ripple changes; nothing is locked</li>
-<li>New shortcuts to show and hide automation lanes (<kbd>Alt+D</kbd>, <kbd>Alt+E</kbd>), move between automation items (<kbd>Shift+←</kbd>, <kbd>Shift+→</kbd>) and envelope lanes (<kbd>Ctrl+Shift+↑</kbd>, <kbd>Ctrl+Shift+↓</kbd>), and edit an automation item (<kbd>Ctrl+I</kbd>)</li>
+<li>New shortcuts to show and hide automation lanes (<kbd>Alt+D</kbd>, <kbd>Alt+E</kbd>), move between automation items (<kbd>Alt+Shift+←</kbd>, <kbd>Alt+Shift+→</kbd>) and envelope lanes (<kbd>Ctrl+Shift+↑</kbd>, <kbd>Ctrl+Shift+↓</kbd>), and edit an automation item (<kbd>Ctrl+I</kbd>)</li>
 </ul>
 <h4 id="project-setup-and-management">Project setup and management</h4>
 <ul>
@@ -1679,7 +1679,7 @@ body.dark-theme #rc-results .rc-more:focus {
 </ul>
 <div class="admonition accessibility">
 <p class="admonition-title">Screen reader users (Clara)</p>
-<p>Create Project and Mission Control each have a keyboard-driven equivalent: Accessible Create Project and Accessible Track Setup. Both are announced through Clara. In Mission Control the "Toggle GUI Mode" action (<kbd>Ctrl+Alt+Shift+G</kbd>) switches between the accessible window and the standard ReaImGui window. See <a href="#accessibility_overview">Using ReaClassical with a Screen Reader</a>.</p>
+<p>Create Project and Mission Control each have a keyboard-driven equivalent: Accessible Create Project and Accessible Track Setup. Both are announced through Clara. In Mission Control the "Toggle GUI Mode" action (<kbd>Ctrl+U</kbd>) switches between the accessible window and the standard ReaImGui window. See <a href="#accessibility_overview">Using ReaClassical with a Screen Reader</a>.</p>
 </div>
 <h4 id="folder-visibility">Folder Visibility</h4>
 <p>In a vertical workflow, the <kbd>Folder Visibility</kbd> button lists every folder with a checkbox to show or hide it in the arrange window. Once editing is done, click <kbd>Destination Only</kbd> to hide all source folders at once, and <kbd>Show All</kbd> to bring them back. Set "D: track height (px)" to resize the destination tracks when you click <kbd>Destination Only</kbd> (for example 200 to 300 pixels for comfortable navigation and edit refinement). <kbd>Show All</kbd> restores their previous heights. Leave the height at 0 to keep the current heights. Both are also available as actions, <strong>Destination Only</strong> (<kbd>Ctrl+Alt+D</kbd>) and <strong>Show All Folders</strong> (<kbd>Alt+Shift+D</kbd>), so you can put them on a shortcut or a control surface such as a Stream Deck. They use the same height setting and work whether or not Mission Control is open.</p>
@@ -1907,7 +1907,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <p>Setting up a screen reader on Linux, and the recommended screen reader and settings for Windows and macOS, still need to be documented here.</p>
 </div>
 <h3 id="accessible-windows-and-standard-windows">Accessible Windows and Standard Windows</h3>
-<p>Every accessible window has a standard (ReaImGui) counterpart for sighted collaborators. Press <kbd>Ctrl+Alt+Shift+G</kbd> (Toggle GUI Mode) to switch between them. Any Mission Control, Notes, Preferences, Mixer Snapshots or DDP Metadata Editor window that is open notices the change and reopens in the other mode. This only applies while Clara is installed; without it, the standard windows are always used.</p>
+<p>Every accessible window has a standard (ReaImGui) counterpart for sighted collaborators. Press <kbd>Ctrl+U</kbd> (Toggle GUI Mode) to switch between them. Any Mission Control, Notes, Preferences, Mixer Snapshots or DDP Metadata Editor window that is open notices the change and reopens in the other mode. This only applies while Clara is installed; without it, the standard windows are always used.</p>
 <h3 id="announcements">Announcements</h3>
 <p>ReaClassical provides quick announcements that you can trigger at any time:</p>
 <table>
@@ -1983,7 +1983,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <td>Mixer Mode</td>
 </tr>
 <tr>
-<td><kbd>Ctrl+Alt+Shift+G</kbd></td>
+<td><kbd>Ctrl+U</kbd></td>
 <td>Toggle between accessible and standard windows</td>
 </tr>
 </tbody>
@@ -2131,6 +2131,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <h3 id="items-fades-and-markers">Items, Fades and Markers</h3>
 <ul>
 <li><kbd>←</kbd> and <kbd>→</kbd> (or <kbd>Q</kbd> and <kbd>W</kbd>) move to the previous and next item or fade and announce it as, for example, "Mozart take 3". While editing a crossfade they move through the crossfade, and with an envelope selected they move between its points</li>
+<li><kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> extend the selection to the previous or next item in the folder and announce the item and the total, for example "Mozart take 3, 2 items selected". See <a href="#selecting-several-items">Selecting Several Items</a></li>
 <li><kbd>Alt+←</kbd> and <kbd>Alt+→</kbd> go to the start and end of the selected item</li>
 <li><kbd>Ctrl+Shift+←</kbd> and <kbd>Ctrl+Shift+→</kbd> go to the first and last item on the track</li>
 <li><kbd>Shift+Q</kbd> and <kbd>Shift+W</kbd> go to the start and end of the folder</li>
@@ -2144,7 +2145,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <li><kbd>Ctrl+M</kbd> deletes the marker nearest the cursor and says which one. <kbd>Ctrl+Shift+M</kbd> moves the nearest marker to the cursor and says which one moved and where. Both name the marker's folder if it has one. <kbd>Ctrl+Shift+G</kbd> deletes all generic markers ("All generic markers deleted")</li>
 <li><kbd>;</kbd> creates a region from each selected item, named after the active take ("3 regions created"), and <kbd>Ctrl+Alt+R</kbd> deletes all regions ("All regions deleted"). <kbd>:</kbd> creates a region from the time selection and <kbd>L</kbd> opens the region and marker manager</li>
 <li><kbd>[</kbd> and <kbd>]</kbd> set the start and end of the time selection at the cursor and announce its position and, once both edges are set, its length in plain words. <kbd>Ctrl+]</kbd> and <kbd>Ctrl+[</kbd> move the cursor to the start and end of the time selection and announce the position ("No time selection" if there is none). <kbd>/</kbd> sets the time selection to the selected items</li>
-<li><kbd>0</kbd> deselects all items</li>
+<li><kbd>0</kbd> deselects all items ("No items selected"). If several items are selected, the first press keeps only the one at the cursor and a second press deselects that too</li>
 </ul>
 <h3 id="project-tabs">Project Tabs</h3>
 <p><kbd>Ctrl+Alt+N</kbd> opens a new project tab ("New tab") and <kbd>Ctrl+Tab</kbd> or <kbd>NumPad +</kbd> switches to the next one, announcing the name of the project you land on. See <a href="#multi-project-tab-s-d-editing">Multi-Project Tab S-D Editing</a>.</p>
@@ -2303,6 +2304,16 @@ body.dark-theme #rc-results .rc-more:focus {
 <p><strong>Item Edit Mode</strong> (<kbd>V</kbd>) edits one item's fades, edges and volume from the keyboard. See <a href="#item-edit-mode">Item Edit Mode</a>. <kbd>Shift+R</kbd> opens the accessible <strong>Playback Rate</strong> window, which changes an item's rate (rippling the following items) or its pitch. Press <kbd>H</kbd> in it for examples.</p>
 <h3 id="nudging">Nudging</h3>
 <p><kbd>Ctrl+,</kbd> and <kbd>Ctrl+.</kbd> nudge the selected marker left and right (each audition from or to a marker selects it automatically), and <kbd>Alt+,</kbd> and <kbd>Alt+.</kbd> nudge the selected items. Each nudge is announced, for example "Mozart take 3 nudged 10 milliseconds left". The larger "x modifier" versions are <kbd>Ctrl+Alt+,</kbd> and <kbd>Ctrl+Alt+.</kbd> for markers and <kbd>Alt+&lt;</kbd> and <kbd>Alt+&gt;</kbd> for items. Set the nudge amount with the Terminal command <code>nudge=10</code> (milliseconds) and the multiplier with <code>mod=10</code>, or under Other Settings in Accessible Preferences. In crossfade mode, the crossfade nudge keys are used instead and you are reminded of that.</p>
+<h3 id="selecting-several-items">Selecting Several Items</h3>
+<p>To cut or copy more than one item at a time:</p>
+<ol>
+<li>Move to the first item with <kbd>←</kbd> and <kbd>→</kbd></li>
+<li>Press <kbd>Shift+→</kbd> to add the next item, or <kbd>Shift+←</kbd> to add the previous one. Each press announces the item you reached and the total, for example "Mozart take 3, 2 items selected"</li>
+<li>If you go too far, press the opposite key to drop items again. The item you started from always stays selected</li>
+<li>Press <kbd>Ctrl+C</kbd> to copy or <kbd>Ctrl+X</kbd> to cut. The number of items is announced</li>
+<li>Move the cursor to where you want the items and press <kbd>Ctrl+V</kbd></li>
+</ol>
+<p>The selection stays within one folder and includes the matching items on all of its tracks; the total counts only the items on the parent track. At either end of the folder you hear "First item" or "Last item". Pressing <kbd>←</kbd> or <kbd>→</kbd> on its own moves to a neighboring item and selects only that one. To keep just the item you have reached, press <kbd>0</kbd> ("Mozart take 3, 1 item selected"); press <kbd>0</kbd> again to deselect everything ("No items selected").</p>
 <h3 id="other-editing-functions">Other Editing Functions</h3>
 <ul>
 <li><kbd>Ctrl+H</kbd> heals the selected S-D edit, restoring the material it replaced ("Edit healed"). Selecting any one item of a multi-item edit heals the whole edit</li>
@@ -2343,7 +2354,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <p>See <a href="#mixing-scenes">Mixing</a> for how recall, banks and conversion work.</p>
 <h3 id="volume-and-fx-automation">Volume and FX Automation</h3>
 <p><kbd>I</kbd> opens the <strong>Automation Navigator</strong>, a keyboard walkthrough for inserting automation over a time selection. Make a time selection first. You choose the track (press <kbd>Shift+Enter</kbd> to toggle several tracks and apply to them in one pass), then the envelope or FX parameter, then the level and optional ramp in and out. You hear the level you are choosing while you dial it in, but ramps cannot be previewed.</p>
-<p><kbd>Ctrl+I</kbd> opens <strong>Edit Automation</strong> for an existing automation item. <kbd>Alt+D</kbd> and <kbd>Alt+E</kbd> show and hide automation lanes, <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> move between automation items and <kbd>Ctrl+Shift+↑</kbd> and <kbd>Ctrl+Shift+↓</kbd> move between envelope lanes.</p>
+<p><kbd>Ctrl+I</kbd> opens <strong>Edit Automation</strong> for an existing automation item. <kbd>Alt+D</kbd> and <kbd>Alt+E</kbd> show and hide automation lanes, <kbd>Alt+Shift+←</kbd> and <kbd>Alt+Shift+→</kbd> move between automation items and <kbd>Ctrl+Shift+↑</kbd> and <kbd>Ctrl+Shift+↓</kbd> move between envelope lanes.</p>
 <p>The first time you create an automation item, ReaClassical turns on automation mode, which locks the source-folder items and sets ripple editing to all tracks, so a ripple edit on the destination carries the automation along (in horizontal workflow nothing is locked; only ripple changes). Toggle it with <kbd>Shift+I</kbd>; ReaClassical announces "Automation mode on" or "Automation mode off".</p>
 <h3 id="hardware-outputs-and-panic-mute">Hardware Outputs and Panic Mute</h3>
 <p><kbd>Ctrl+Alt+Shift+T</kbd> toggles the mute on RCMASTER's own hardware output sends. If any is unmuted it mutes them all, and it only unmutes when all are muted. <kbd>Alt+K</kbd> is Panic Mute, which silences everything that can reach your hardware outputs and later unmutes only the tracks it muted itself. It is available in every keyboard mode.</p>
@@ -2999,7 +3010,8 @@ body.dark-theme #rc-results .rc-more:focus {
 <li>In a vertical workflow, a marker added with <kbd>M</kbd> belongs to the folder of the selected track. Markers in the destination folder are soft violet and move with their material when an S-D edit ripples the destination; see <a href="#markers-follow-the-edit">Markers Follow the Edit</a></li>
 <li><kbd>;</kbd> creates a region from each selected item, named after the active take, <kbd>:</kbd> creates a region from the time selection, and <kbd>Ctrl+Alt+R</kbd> deletes all regions</li>
 <li><kbd>[</kbd> and <kbd>]</kbd> set the start and end of the time selection at the cursor, <kbd>Ctrl+]</kbd> and <kbd>Ctrl+[</kbd> move the cursor to the start and end of the time selection, and <kbd>/</kbd> sets the time selection to the selected items</li>
-<li><kbd>0</kbd> deselects all items</li>
+<li><kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> add the previous or next item in the folder to the selection</li>
+<li><kbd>0</kbd> deselects all items. If several are selected, the first press keeps only the item at the cursor and a second press deselects that too</li>
 </ul>
 <h3 id="parents-children">Parents &amp; Children</h3>
 <p>ReaClassical can hide or show children of track folders. This means that editing multi-track classical music can be as easy as editing a stereo track. Making an edit to the parent track automatically makes the same one to all the children too. To show or hide the children, select the parent track and press <kbd>E</kbd>. The other benefit is that a whole set of takes can be displayed vertically in the main editing window without too much effort. </p>
@@ -3062,6 +3074,8 @@ body.dark-theme #rc-results .rc-more:focus {
 <li><strong>Delete Source Folder</strong> (<kbd>Shift+D</kbd>) deletes the selected source folder (vertical workflow only; it asks you to confirm)</li>
 <li><strong>Delete All Source Items</strong> (<kbd>Ctrl+Alt+Shift+Delete</kbd>) deletes every item in every source folder (vertical workflow only; it asks you to confirm)</li>
 <li><strong>Select All Items in Folder</strong> (<kbd>Ctrl+Alt+A</kbd>) selects every item in the folder of the selected track</li>
+<li><strong>Extend Item Selection Left</strong> (<kbd>Shift+←</kbd>) and <strong>Extend Item Selection Right</strong> (<kbd>Shift+→</kbd>) add the previous or next item in the folder to the selection, ready to cut or copy. Reverse direction to drop items again</li>
+<li><strong>Collapse or Clear Item Selection</strong> (<kbd>0</kbd>) keeps only the item at the cursor when several are selected, and otherwise deselects all items</li>
 <li><strong>Paste</strong> (<kbd>Ctrl+V</kbd>) pastes items and announces how many were pasted</li>
 <li><strong>Remove All Item Fades</strong> (<kbd>Shift+F</kbd>) removes the fades from items whose edges are not part of a crossfade, leaving crossfades intact</li>
 </ul>
@@ -3286,7 +3300,7 @@ body.dark-theme #rc-results .rc-more:focus {
 <h3 id="more-advanced-automation">More Advanced Automation</h3>
 <p>Turn on advanced mode to gain access to all envelopes associated with the track including FX parameters. If you also need to automate various aspects of the mixer tracks or special tracks, first make them visible in the track control panel by checking the box on the desired track row in Mission Control. Use <kbd>I</kbd> as before. </p>
 <h3 id="editing-automation-items">Editing Automation Items</h3>
-<p>Select an automation item and press <kbd>Ctrl+I</kbd> (or right-click on it) to edit its middle value and optional ramp in and out values. You can adjust the positioning by left-click dragging on the item itself. Adjust the middle value length by alt/opt-click dragging on automation item edges. <kbd>Alt+D</kbd> and <kbd>Alt+E</kbd> show and hide automation lanes, <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> move between automation items and <kbd>Ctrl+Shift+↑</kbd> and <kbd>Ctrl+Shift+↓</kbd> move between envelope lanes.</p>
+<p>Select an automation item and press <kbd>Ctrl+I</kbd> (or right-click on it) to edit its middle value and optional ramp in and out values. You can adjust the positioning by left-click dragging on the item itself. Adjust the middle value length by alt/opt-click dragging on automation item edges. <kbd>Alt+D</kbd> and <kbd>Alt+E</kbd> show and hide automation lanes, <kbd>Alt+Shift+←</kbd> and <kbd>Alt+Shift+→</kbd> move between automation items and <kbd>Ctrl+Shift+↑</kbd> and <kbd>Ctrl+Shift+↓</kbd> move between envelope lanes.</p>
 <div class="admonition accessibility">
 <p class="admonition-title">Screen reader users (Clara)</p>
 <p>Insert Automation (<kbd>I</kbd>) and Edit Automation (<kbd>Ctrl+I</kbd>) open keyboard-driven windows, the Automation Navigator and Accessible Edit Automation, in which you move between tracks, envelopes and values, and hear the level you are choosing while you dial it in.</p>
@@ -3755,10 +3769,6 @@ body.dark-theme #rc-results .rc-more:focus {
 <tr>
 <td><kbd>/</kbd></td>
 <td>Set the time selection to the selected items</td>
-</tr>
-<tr>
-<td><kbd>0</kbd></td>
-<td>Deselect all items</td>
 </tr>
 <tr>
 <td><kbd>L</kbd></td>

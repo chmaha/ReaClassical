@@ -1,11 +1,12 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.39
+@version 27.0.40
 @changelog
-  = Document track delay and pre-fader sends, with a new Mission Control screenshot
-  + Track delay for mixer, aux and submix tracks, with new RCDelay plugin
-  + Pre-fader/post-fader option for sends to aux and submix tracks
-  ! Mixer snapshots match FX by plugin instead of slot, and keep each send's pre/post-fader mode
+  + Extend item selection with Shift+Left/Right, and collapse or clear it with 0
+  ~ Previous/Next Automation Item moved to Alt+Shift+Left/Right
+  ~ More actions in the ReaClassical menu, including Toggle Talkback, Jump To Track and Toggle GUI Mode
+  ! "Delete marker near cursor" in the menu now announces the result
+  = Document selecting several items, and correct the Toggle GUI Mode shortcut (Ctrl+U)
 @metapackage
 @provides
   [main] ReaClassical_*.lua

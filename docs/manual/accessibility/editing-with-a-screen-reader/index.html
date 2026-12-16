@@ -136,6 +136,16 @@
 <p><strong>Item Edit Mode</strong> (<kbd>V</kbd>) edits one item's fades, edges and volume from the keyboard. See <a href="/manual/accessibility/keyboard-modes/#item-edit-mode">Item Edit Mode</a>. <kbd>Shift+R</kbd> opens the accessible <strong>Playback Rate</strong> window, which changes an item's rate (rippling the following items) or its pitch. Press <kbd>H</kbd> in it for examples.</p>
 <h3 id="nudging">Nudging</h3>
 <p><kbd>Ctrl+,</kbd> and <kbd>Ctrl+.</kbd> nudge the selected marker left and right (each audition from or to a marker selects it automatically), and <kbd>Alt+,</kbd> and <kbd>Alt+.</kbd> nudge the selected items. Each nudge is announced, for example "Mozart take 3 nudged 10 milliseconds left". The larger "x modifier" versions are <kbd>Ctrl+Alt+,</kbd> and <kbd>Ctrl+Alt+.</kbd> for markers and <kbd>Alt+&lt;</kbd> and <kbd>Alt+&gt;</kbd> for items. Set the nudge amount with the Terminal command <code>nudge=10</code> (milliseconds) and the multiplier with <code>mod=10</code>, or under Other Settings in Accessible Preferences. In crossfade mode, the crossfade nudge keys are used instead and you are reminded of that.</p>
+<h3 id="selecting-several-items">Selecting Several Items</h3>
+<p>To cut or copy more than one item at a time:</p>
+<ol>
+<li>Move to the first item with <kbd>←</kbd> and <kbd>→</kbd></li>
+<li>Press <kbd>Shift+→</kbd> to add the next item, or <kbd>Shift+←</kbd> to add the previous one. Each press announces the item you reached and the total, for example "Mozart take 3, 2 items selected"</li>
+<li>If you go too far, press the opposite key to drop items again. The item you started from always stays selected</li>
+<li>Press <kbd>Ctrl+C</kbd> to copy or <kbd>Ctrl+X</kbd> to cut. The number of items is announced</li>
+<li>Move the cursor to where you want the items and press <kbd>Ctrl+V</kbd></li>
+</ol>
+<p>The selection stays within one folder and includes the matching items on all of its tracks; the total counts only the items on the parent track. At either end of the folder you hear "First item" or "Last item". Pressing <kbd>←</kbd> or <kbd>→</kbd> on its own moves to a neighboring item and selects only that one. To keep just the item you have reached, press <kbd>0</kbd> ("Mozart take 3, 1 item selected"); press <kbd>0</kbd> again to deselect everything ("No items selected").</p>
 <h3 id="other-editing-functions">Other Editing Functions</h3>
 <ul>
 <li><kbd>Ctrl+H</kbd> heals the selected S-D edit, restoring the material it replaced ("Edit healed"). Selecting any one item of a multi-item edit heals the whole edit</li>

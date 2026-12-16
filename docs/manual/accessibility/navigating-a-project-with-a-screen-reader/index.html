@@ -122,6 +122,7 @@
 <h3 id="items-fades-and-markers">Items, Fades and Markers</h3>
 <ul>
 <li><kbd>←</kbd> and <kbd>→</kbd> (or <kbd>Q</kbd> and <kbd>W</kbd>) move to the previous and next item or fade and announce it as, for example, "Mozart take 3". While editing a crossfade they move through the crossfade, and with an envelope selected they move between its points</li>
+<li><kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> extend the selection to the previous or next item in the folder and announce the item and the total, for example "Mozart take 3, 2 items selected". See <a href="/manual/accessibility/editing-with-a-screen-reader/#selecting-several-items">Selecting Several Items</a></li>
 <li><kbd>Alt+←</kbd> and <kbd>Alt+→</kbd> go to the start and end of the selected item</li>
 <li><kbd>Ctrl+Shift+←</kbd> and <kbd>Ctrl+Shift+→</kbd> go to the first and last item on the track</li>
 <li><kbd>Shift+Q</kbd> and <kbd>Shift+W</kbd> go to the start and end of the folder</li>
@@ -135,7 +136,7 @@
 <li><kbd>Ctrl+M</kbd> deletes the marker nearest the cursor and says which one. <kbd>Ctrl+Shift+M</kbd> moves the nearest marker to the cursor and says which one moved and where. Both name the marker's folder if it has one. <kbd>Ctrl+Shift+G</kbd> deletes all generic markers ("All generic markers deleted")</li>
 <li><kbd>;</kbd> creates a region from each selected item, named after the active take ("3 regions created"), and <kbd>Ctrl+Alt+R</kbd> deletes all regions ("All regions deleted"). <kbd>:</kbd> creates a region from the time selection and <kbd>L</kbd> opens the region and marker manager</li>
 <li><kbd>[</kbd> and <kbd>]</kbd> set the start and end of the time selection at the cursor and announce its position and, once both edges are set, its length in plain words. <kbd>Ctrl+]</kbd> and <kbd>Ctrl+[</kbd> move the cursor to the start and end of the time selection and announce the position ("No time selection" if there is none). <kbd>/</kbd> sets the time selection to the selected items</li>
-<li><kbd>0</kbd> deselects all items</li>
+<li><kbd>0</kbd> deselects all items ("No items selected"). If several items are selected, the first press keeps only the one at the cursor and a second press deselects that too</li>
 </ul>
 <h3 id="project-tabs">Project Tabs</h3>
 <p><kbd>Ctrl+Alt+N</kbd> opens a new project tab ("New tab") and <kbd>Ctrl+Tab</kbd> or <kbd>NumPad +</kbd> switches to the next one, announcing the name of the project you land on. See <a href="/manual/workflows/editing/#multi-project-tab-s-d-editing">Multi-Project Tab S-D Editing</a>.</p>
