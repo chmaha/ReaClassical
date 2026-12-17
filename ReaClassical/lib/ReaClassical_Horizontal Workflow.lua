@@ -49,6 +49,7 @@ local special_track_order = require("ReaClassical_Special_Track_Order")
 local spare_track = require("ReaClassical_Spare_Track")
 local cue_solo = require("ReaClassical_Cue_Solo")
 local notes_track = require("ReaClassical_Notes_Track")
+local track_delay = require("ReaClassical_Track_Delay")
 
 function main()
     Undo_BeginBlock()
@@ -732,6 +733,7 @@ function route_tracks(rcmaster, track_table, end_of_sources)
             j = j + 1
         end
     end
+    track_delay.sync()
 end
 
 function create_track_table(is_empty)

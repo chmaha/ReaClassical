@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local au = require("ReaClassical_Automation_Info")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local track_delay = require("ReaClassical_Track_Delay")
 
 local M = {}
 
@@ -225,6 +226,7 @@ function M.get_track_state(track)
     state.phase = GetMediaTrackInfo_Value(track, "B_PHASE")
     state.width = GetMediaTrackInfo_Value(track, "D_WIDTH")
     state.guid = GetTrackGUID(track)
+    if track_delay.applies_to(track) then state.delay = track_delay.get(track) end
 
     state.fx_chain = {}
     local fx_count = TrackFX_GetCount(track)
@@ -341,6 +343,7 @@ function M.apply_track_state(track, state, flags)
                 TrackFX_SetParam(track, fx_idx, p, v)
             end
         end
+        track_delay.recall(track, state)
     end
     if flags.sends then
         for i, send in pairs(state.sends) do

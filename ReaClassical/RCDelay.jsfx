@@ -3,6 +3,7 @@ desc:RCDelay (chmaha)
 author: chmaha
 about:
   Delays a track by a fixed time, for aligning spot microphones
+  Retired: kept so that older projects still load. ReaClassical now uses the media playback offset of each track
   Released under GPLv3 license
 
 slider1:0<0,200,0.01>Delay (ms)

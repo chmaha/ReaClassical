@@ -1772,9 +1772,6 @@ function main()
                     end
 
                     ImGui.SameLine(ctx)
-                    draw_delay_input(aux_info.track, aux_info.has_routing)
-
-                    ImGui.SameLine(ctx)
                     if aux_info.type == "listenback" or aux_info.type == "talkback" or aux_info.type == "playback" then
                         ImGui.BeginDisabled(ctx)
                     end
@@ -3512,7 +3509,7 @@ function draw_track_controls(start_idx, end_idx)
         end
 
         ImGui.SameLine(ctx)
-        draw_delay_input(track_info.mixer_track, true)
+        draw_delay_input(track_info.mixer_track)
 
         ImGui.SameLine(ctx)
         local _, track_guid = GetSetMediaTrackInfo_String(track_info.mixer_track, "GUID", "", false)
@@ -3656,32 +3653,26 @@ function draw_track_controls(start_idx, end_idx)
     end
 end
 
-function draw_delay_input(track, available)
+function draw_delay_input(track)
     local guid = GetTrackGUID(track)
-    local ms, enabled = 0, true
-    if available then ms, enabled = track_delay.get(track) end
+    local ms = track_delay.get(track)
     ImGui.SetNextItemWidth(ctx, 70)
-    if not available then ImGui.BeginDisabled(ctx) end
     local edited, text = ImGui.InputTextWithHint(ctx, "##delay" .. guid, "Delay",
-        delay_edits[guid] or (ms > 0 and track_delay.format(ms) or ""), ImGui.InputTextFlags_AutoSelectAll)
-    if not available then ImGui.EndDisabled(ctx) end
+        delay_edits[guid] or (ms ~= 0 and track_delay.format(ms) or ""), ImGui.InputTextFlags_AutoSelectAll)
     if edited then delay_edits[guid] = text end
     if ImGui.IsItemDeactivated(ctx) then
         if delay_edits[guid] then
             local new_ms = delay_edits[guid]:match("^%s*$") and 0 or track_delay.parse(delay_edits[guid])
             if new_ms and math.abs(new_ms - ms) > 0.000001 then
                 Undo_BeginBlock()
-                local ok, err = track_delay.set(track, new_ms)
+                track_delay.set(track, new_ms)
                 Undo_EndBlock("Set Track Delay", -1)
-                if not ok then MB(err, "Track Delay", 0) end
             end
         end
         delay_edits[guid] = nil
     end
-    if ImGui.IsItemHovered(ctx, ImGui.HoveredFlags_AllowWhenDisabled) then
-        ImGui.SetTooltip(ctx, available
-            and "Delay" .. (enabled and "" or " (bypassed)") .. ": " .. track_delay.HELP
-            or "Delay is for mixer, aux and submix tracks")
+    if ImGui.IsItemHovered(ctx) then
+        ImGui.SetTooltip(ctx, "Delay: " .. track_delay.HELP)
     end
 end
 

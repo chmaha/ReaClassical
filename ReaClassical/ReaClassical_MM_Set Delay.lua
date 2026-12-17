@@ -48,7 +48,7 @@ if not ok then return end
 local ms, err = track_delay.parse(entered)
 if ms then
     Undo_BeginBlock()
-    ok, err = track_delay.set(track, ms)
+    track_delay.set(track, ms)
     Undo_EndBlock("Set Track Delay", -1)
 end
 say_after_dialog(err or (label .. ": " .. track_delay.describe(track)))

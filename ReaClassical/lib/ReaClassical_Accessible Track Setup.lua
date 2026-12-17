@@ -568,9 +568,9 @@ local function mixer_control_shortcuts(entry)
     }
     if MC_ROUTABLE_TYPES[entry.type] then
         list[#list + 1] = { key = "R", desc = "Routing picker" }
-        list[#list + 1] = { key = "D", desc = "Set delay" }
     end
     if entry.type == "mixer" then
+        list[#list + 1] = { key = "D", desc = "Set delay" }
         list[#list + 1] = { key = "I", desc = "Announce current input" }
     elseif entry.type == "listenback" or entry.type == "talkback" then
         list[#list + 1] = { key = "I", desc = "Announce current input" }
@@ -659,13 +659,13 @@ local function announce_mixer_status()
     local rcm_part = ""
     local delay_part = ""
     if MC_ROUTABLE_TYPES[entry.type] then
-        if track_delay.get(track) > 0 then delay_part = " " .. track_delay.describe(track) .. "." end
         local _, disconnect_state = GetSetMediaTrackInfo_String(track, "P_EXT:rcm_disconnect", "", false)
         local connected = disconnect_state ~= "y"
         rcm_part = " RCMASTER " .. (connected and "connected" or "disconnected") .. "."
     end
     local input_part = ""
     if entry.type == "mixer" then
+        if track_delay.get(track) ~= 0 then delay_part = " " .. track_delay.describe(track) .. "." end
         input_part = " " .. input_status_text(track):gsub("^%l", string.upper) .. "."
     end
     say(string.format("%s. Solo %s. Mute %s. Polarity %s. Pan %s. Fader %.1f dB.%s%s%s",
@@ -1507,7 +1507,7 @@ local function handle_key(char)
                 say("No routing available")
             end
         elseif char == 100 or char == 68 then
-            if MC_ROUTABLE_TYPES[entry.type] then
+            if entry.type == "mixer" then
                 local ok, entered = ui_input.ask(WINDOW_TITLE, WINDOW_TITLE .. " - Track Delay",
                     track_delay.HELP, track_delay.prefill(entry.track))
                 if not ok then
@@ -1516,7 +1516,7 @@ local function handle_key(char)
                     local ms, err = track_delay.parse(entered)
                     if ms then
                         Undo_BeginBlock()
-                        ok, err = track_delay.set(entry.track, ms)
+                        track_delay.set(entry.track, ms)
                         Undo_EndBlock("Set Track Delay", -1)
                     end
                     say(err or (mc_display(entry) .. ": " .. track_delay.describe(entry.track)))
