@@ -166,7 +166,7 @@
 </div>
 <p><img alt="Automation Dialog" src="/manual/images/automation.png" /></p>
 <h3 id="track-delay">Track Delay</h3>
-<p>Use the <strong>Delay</strong> box on any mixer, aux or submix row in Mission Control to delay that track, for example to line up a spot microphone with the main pair. Type a value and press <kbd>Enter</kbd>:</p>
+<p>Use the <strong>Delay</strong> box on any mixer row in Mission Control to play that track later or earlier, for example to line up a spot microphone with the main pair. Type a value and press <kbd>Enter</kbd>:</p>
 <table>
 <thead>
 <tr>
@@ -189,8 +189,9 @@
 </tr>
 </tbody>
 </table>
-<p>The value is always shown in milliseconds, and the longest delay is 200 ms. To line up a spot microphone, measure its distance from the main pair and enter that in metres as a starting point, then adjust by ear.</p>
-<p>The first time you set a delay, ReaClassical adds its <strong>RCDelay</strong> plugin in the first FX slot of the track. If you move the plugin, ReaClassical keeps using it where it is. Setting the delay to 0 leaves the plugin in place, where it has no effect.</p>
+<p>The value is always shown in milliseconds, from -200 to 200 ms. Start with a minus sign to play the track earlier, for example <code>-5</code> or <code>-3.4m</code>. To line up a spot microphone, measure its distance from the main pair and enter that in metres as a starting point, then adjust by ear. You can also leave the spot microphones alone and enter a negative value on the main pair instead.</p>
+<p>ReaClassical sets REAPER's media playback offset on every folder track that feeds the mixer track, and keeps new folders and reordered tracks in step. The delay applies to recorded audio only, not to live inputs. Aux and submix tracks have no audio items of their own, so they have no delay: delay the tracks that feed them instead.</p>
+<p>Earlier versions used a plugin called RCDelay. On mixer tracks it is replaced automatically, with the same delay, the next time you change the delay, or add, delete or reorder tracks or folders. A bypassed RCDelay is removed. On aux and submix tracks it stays in the FX chain and keeps working.</p>
 <p>Mixer snapshots that recall FX also recall the delay stored with them. If you change a delay after setting snapshots, update those snapshots too.</p>
 <div class="admonition accessibility">
 <p class="admonition-title">Screen reader users (Clara)</p>
