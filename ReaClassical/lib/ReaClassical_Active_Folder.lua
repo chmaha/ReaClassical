@@ -121,7 +121,7 @@ function M.set_active(folder_track)
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif guide then
+            elseif guide and not special_solo.guide_is_off() then
                 mute_state = 0
                 solo_state = 0
             end

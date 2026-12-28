@@ -346,6 +346,7 @@ function solo()
     local set_track_value = track_write.set_track_value
 
     special_solo.release()
+    special_solo.set_guide_off(false)
     for i = 0, CountTracks(0) - 1, 1 do
         track = GetTrack(0, i)
         local t = cache.tags[track]

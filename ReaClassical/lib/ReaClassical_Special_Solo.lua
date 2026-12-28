@@ -28,6 +28,10 @@ local M = {}
 
 local EXT_SECTION = "ReaClassical"
 local EXT_KEY = "SpecialAutoSolo"
+local GUIDE_OFF_KEY = "GuideOff"
+local LAST_REF_KEY = "LastRefTrack"
+local RETURN_KEY = "CompareReturn"
+local LAST_FOLDER_KEY = "LastAudibleFolder"
 
 local SOLO_MODES = { rcref = 1, live = 2, roomtone = 2 }
 
@@ -44,6 +48,25 @@ function M.ref_is_guide()
         if i == 7 then return tonumber(entry) == 1 end
     end
     return false
+end
+
+function M.guide_is_off()
+    local _, v = GetProjExtState(0, EXT_SECTION, GUIDE_OFF_KEY)
+    return v == "1"
+end
+
+function M.set_guide_off(off)
+    if off == M.guide_is_off() then return end
+    SetProjExtState(0, EXT_SECTION, GUIDE_OFF_KEY, off and "1" or "")
+end
+
+function M.ref_tracks()
+    local refs = {}
+    for i = 0, CountTracks(0) - 1 do
+        local track = GetTrack(0, i)
+        if has_tag(track, "rcref") then refs[#refs + 1] = track end
+    end
+    return refs
 end
 
 local function stored()
@@ -65,7 +88,7 @@ local function restore_mute(track, saved_mute)
     local mute
     if has_tag(track, "roomtone") then
         mute = saved_mute or 0
-    elseif has_tag(track, "rcref") and M.ref_is_guide() then
+    elseif has_tag(track, "rcref") and M.ref_is_guide() and not M.guide_is_off() then
         mute = 0
     else
         mute = 1
@@ -73,13 +96,72 @@ local function restore_mute(track, saved_mute)
     SetMediaTrackInfo_Value(track, "B_MUTE", mute)
 end
 
-function M.release()
+function M.last_ref()
+    local _, guid = GetProjExtState(0, EXT_SECTION, LAST_REF_KEY)
+    local refs = M.ref_tracks()
+    for _, track in ipairs(refs) do
+        if GetTrackGUID(track) == guid then return track end
+    end
+    return refs[1]
+end
+
+local function note_selection()
+    local selected = GetSelectedTrack(0, 0)
+    if not selected then return end
+    if has_tag(selected, "rcref") then
+        SetProjExtState(0, EXT_SECTION, LAST_REF_KEY, GetTrackGUID(selected))
+        return
+    end
+    local folder = GetParentTrack(selected)
+    if not folder and GetMediaTrackInfo_Value(selected, "I_FOLDERDEPTH") == 1 then folder = selected end
+    if folder then
+        SetProjExtState(0, EXT_SECTION, LAST_FOLDER_KEY, GetTrackGUID(folder))
+        SetProjExtState(0, EXT_SECTION, RETURN_KEY, "")
+    end
+end
+
+function M.last_folder()
+    local _, guid = GetProjExtState(0, EXT_SECTION, LAST_FOLDER_KEY)
+    return guid ~= "" and find_by_guid(guid) or nil
+end
+
+function M.save_return(track)
+    local parts = { GetTrackGUID(track) }
+    for i = 0, CountTracks(0) - 1 do
+        local t = GetTrack(0, i)
+        if cue_solo.is_soloed(t) then
+            parts[#parts + 1] = GetTrackGUID(t) .. "=" .. math.floor(GetMediaTrackInfo_Value(t, "I_SOLO"))
+        end
+    end
+    SetProjExtState(0, EXT_SECTION, RETURN_KEY, table.concat(parts, "|"))
+end
+
+function M.take_return()
+    local _, v = GetProjExtState(0, EXT_SECTION, RETURN_KEY)
+    SetProjExtState(0, EXT_SECTION, RETURN_KEY, "")
+    local track
+    local solos = {}
+    for entry in v:gmatch("[^|]+") do
+        if not track then
+            track = find_by_guid(entry)
+            if not track then return nil, {} end
+        else
+            local guid, mode = entry:match("^(.-)=(%d+)$")
+            local soloed = guid and find_by_guid(guid)
+            if soloed then solos[#solos + 1] = { track = soloed, mode = tonumber(mode) } end
+        end
+    end
+    return track, solos
+end
+
+function M.release(force)
+    note_selection()
     local guid, saved_mute = stored()
     if guid then
         local track = find_by_guid(guid)
         if not track then
             SetProjExtState(0, EXT_SECTION, EXT_KEY, "")
-        elseif not IsTrackSelected(track) then
+        elseif force or not IsTrackSelected(track) then
             SetProjExtState(0, EXT_SECTION, EXT_KEY, "")
             cue_solo.set(track, false)
             restore_mute(track, saved_mute)
