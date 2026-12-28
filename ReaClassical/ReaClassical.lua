@@ -1,8 +1,10 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.41
+@version 27.0.42
 @changelog
-  ~ Track delay now uses the media playback offset, so it can be negative (mixer tracks only, replaces RCDelay)
+  + Compare with Reference (Alt+B) switches between your mix and the last used REF, or plays the mix with and without REF when it is the overdub guide
+  + Alt+Down past the last folder now reaches the special tracks visible in the TCP, with auto-solo for REF, LIVE and RoomTone
+  ! Set Next Recording Section (Alt+F9) now follows the "REF = Overdub Guide" preference when recording takes horizontally
 @metapackage
 @provides
   [main] ReaClassical_*.lua
