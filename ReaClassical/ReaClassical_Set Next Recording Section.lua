@@ -48,7 +48,7 @@ local ref_is_guide = 0
 if input ~= "" then
     local t = {}
     for entry in input:gmatch('([^,]+)') do t[#t + 1] = entry end
-    if t[8] then ref_is_guide = tonumber(t[8]) or 0 end
+    if t[7] then ref_is_guide = tonumber(t[7]) or 0 end
 end
 
 function next_section_vertical_horiz()
