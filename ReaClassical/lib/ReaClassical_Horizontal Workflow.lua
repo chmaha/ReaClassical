@@ -45,6 +45,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 local special_track_order = require("ReaClassical_Special_Track_Order")
 local spare_track = require("ReaClassical_Spare_Track")
 local cue_solo = require("ReaClassical_Cue_Solo")
@@ -253,6 +254,7 @@ end
 
 function solo()
     local set_track_value = track_write.set_track_value
+    special_solo.release()
     for i = 0, CountTracks(0) - 1, 1 do
         local track = GetTrack(0, i)
         if IsTrackSelected(track) == false then

@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say = require("ReaClassical_Announce")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local M = {}
 
@@ -40,18 +41,6 @@ function M.is_special_track(t)
         if v == "y" then return true, pext end
     end
     return false, nil
-end
-
-function M.get_feed_track(track)
-    local num_sends = GetTrackNumSends(track, 0)
-    for i = 0, num_sends - 1 do
-        local dest = GetTrackSendInfo_Value(track, 0, i, "P_DESTTRACK")
-        if dest and ValidatePtr(dest, "MediaTrack*") then
-            local _, mixer_state = GetSetMediaTrackInfo_String(dest, "P_EXT:mixer", "", false)
-            if mixer_state == "y" then return dest end
-        end
-    end
-    return track
 end
 
 function M.format_peak(track)
@@ -101,138 +90,52 @@ function M.announce_special(t, pext)
         label = "playback"
     elseif pext == "rcmaster" then
         label = "RC Master"
+    elseif pext == "notes" then
+        label = "notes"
     else
         label = name ~= "" and name or pext
     end
 
-    local parts = { label, M.format_peak(t) }
+    local parts = { label }
+    if pext ~= "notes" then parts[#parts + 1] = M.format_peak(t) end
     local mute_solo_info = M.format_mute_solo(t)
     if mute_solo_info then parts[#parts + 1] = mute_solo_info end
     say(table.concat(parts, ", "))
 end
 
-function M.announce_folder_track(t, fallback_label)
-    local _, name = GetSetMediaTrackInfo_String(t, "P_NAME", "", false)
-    local label = name ~= "" and name or fallback_label
-    local meter_track = M.get_feed_track(t)
-    local parts = { label, M.format_peak(meter_track) }
-    local mute_solo_info = M.format_mute_solo(meter_track)
-    if mute_solo_info then parts[#parts + 1] = mute_solo_info end
-    say(table.concat(parts, ", "))
+local function special_type(track)
+    local special, pext = M.is_special_track(track)
+    if special then return pext end
+    local _, notes = GetSetMediaTrackInfo_String(track, "P_EXT:notes", "", false)
+    if notes == "y" then return "notes" end
+    return nil
 end
 
-function M.apply_solo_for_special(t, pext)
-    if pext == "rcref" then
-        SetMediaTrackInfo_Value(t, "B_MUTE", 0)
-        cue_solo.exclusive(t, 1)
-    elseif pext == "live" then
-        SetMediaTrackInfo_Value(t, "B_MUTE", 0)
-        cue_solo.exclusive(t, 2)
-    end
-end
-
-function M.clear_solo_for_special(t, pext)
-    if pext == "rcref" or pext == "live" then
-        cue_solo.unsolo_everything()
-        SetMediaTrackInfo_Value(t, "B_MUTE", 1)
-    end
-end
-
-function M.ensure_special_visible()
+function M.visible_specials()
+    local list = {}
     for i = 0, CountTracks(0) - 1 do
-        local t = GetTrack(0, i)
-        for _, pext in ipairs(SPECIAL_PEXTS) do
-            local _, v = GetSetMediaTrackInfo_String(t, "P_EXT:" .. pext, "", false)
-            if v == "y" then
-                if pext ~= "listenback" and pext ~= "talkback" and pext ~= "playback" then
-                    SetMediaTrackInfo_Value(t, "B_SHOWINTCP", 1)
-                end
-                break
-            end
+        local track = GetTrack(0, i)
+        if GetMediaTrackInfo_Value(track, "B_SHOWINTCP") == 1 then
+            local pext = special_type(track)
+            if pext then list[#list + 1] = { track = track, pext = pext } end
         end
     end
+    return list
 end
 
-function M.enter_special_tracks()
-    local current = GetSelectedTrack(0, 0)
-    if current and not M.is_special_track(current) then
-        local idx = math.floor(GetMediaTrackInfo_Value(current, "IP_TRACKNUMBER") - 1)
-        SetProjExtState(0, "ReaClassical", "LastFolderTrackIdx", tostring(idx))
+function M.position_in(list, track)
+    for i, entry in ipairs(list) do
+        if entry.track == track then return i end
     end
-
-    if APIExists("clara_outputMessage") then
-        M.ensure_special_visible()
-    end
-
-    local _, sidx_str = GetProjExtState(0, "ReaClassical", "LastSpecialTrackIdx")
-    local sidx = tonumber(sidx_str)
-    if sidx then
-        local t = GetTrack(0, sidx)
-        if t then
-            local spec, pext = M.is_special_track(t)
-            if spec and GetMediaTrackInfo_Value(t, "B_SHOWINTCP") == 1 then
-                SetOnlyTrackSelected(t)
-                TrackList_AdjustWindows(false)
-                M.apply_solo_for_special(t, pext)
-                M.announce_special(t, pext)
-                return true
-            end
-        end
-    end
-
-    for i = 0, CountTracks(0) - 1 do
-        local t = GetTrack(0, i)
-        if GetMediaTrackInfo_Value(t, "B_SHOWINTCP") == 1 then
-            local spec, pext = M.is_special_track(t)
-            if spec then
-                SetOnlyTrackSelected(t)
-                TrackList_AdjustWindows(false)
-                M.apply_solo_for_special(t, pext)
-                M.announce_special(t, pext)
-                return true
-            end
-        end
-    end
-    say("No special tracks found")
-    return false
+    return nil
 end
 
-function M.enter_regular_tracks()
-    local current = GetSelectedTrack(0, 0)
-    local on_special, pext_type = false, nil
-    if current then on_special, pext_type = M.is_special_track(current) end
-
-    if on_special then
-        local special_idx = math.floor(GetMediaTrackInfo_Value(current, "IP_TRACKNUMBER") - 1)
-        SetProjExtState(0, "ReaClassical", "LastSpecialTrackIdx", tostring(special_idx))
-        M.clear_solo_for_special(current, pext_type)
-    end
-
-    local _, idx_str = GetProjExtState(0, "ReaClassical", "LastFolderTrackIdx")
-    local idx = tonumber(idx_str)
-    if idx then
-        local t = GetTrack(0, idx)
-        if t and not M.is_special_track(t) then
-            SetOnlyTrackSelected(t)
-            TrackList_AdjustWindows(false)
-            SetMediaTrackInfo_Value(t, "I_SOLO", 2)
-            M.announce_folder_track(t, "Track " .. (idx + 1))
-            return true
-        end
-    end
-
-    for i = 0, CountTracks(0) - 1 do
-        local t = GetTrack(0, i)
-        if GetMediaTrackInfo_Value(t, "B_SHOWINTCP") == 1 and not M.is_special_track(t) then
-            SetOnlyTrackSelected(t)
-            TrackList_AdjustWindows(false)
-            SetMediaTrackInfo_Value(t, "I_SOLO", 2)
-            M.announce_folder_track(t, "Track " .. (i + 1))
-            return true
-        end
-    end
-    say("No folder tracks found")
-    return false
+function M.go_to(entry)
+    SetOnlyTrackSelected(entry.track)
+    Main_OnCommand(40914, 0)
+    TrackList_AdjustWindows(false)
+    special_solo.arrive(entry.track, entry.pext)
+    M.announce_special(entry.track, entry.pext)
 end
 
 return M

@@ -29,6 +29,7 @@ local say_after_dialog = require("ReaClassical_Announce_After_Dialog")
 local rank_info = require("ReaClassical_Rank_Info")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 local find_return = require("ReaClassical_Find_Take_Return")
 
 local main, select_midpoint_peers, session_matches, get_folder_label, solo, sync_playhead
@@ -359,6 +360,7 @@ function solo(found_item)
         GetMediaItemInfo_Value(found_item, "D_POSITION"))
     local parent = selected_track and GetMediaTrackInfo_Value(selected_track, "I_FOLDERDEPTH") or 0
 
+    special_solo.release()
     for i = 0, CountTracks(0) - 1, 1 do
         local track = GetTrack(0, i)
         local t = cache.tags[track]

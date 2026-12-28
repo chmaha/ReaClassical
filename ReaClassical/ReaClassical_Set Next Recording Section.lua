@@ -34,6 +34,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. 
 local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 local spare_track = require("ReaClassical_Spare_Track")
 
 local _, workflow = GetProjExtState(0, "ReaClassical", "Workflow")
@@ -272,6 +273,7 @@ function solo()
     local cache = track_scan.build()
     local set_track_value = track_write.set_track_value
 
+    special_solo.release()
     for i = 0, CountTracks(0) - 1 do
         track = GetTrack(0, i)
         local t = cache.tags[track]

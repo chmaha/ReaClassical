@@ -22,6 +22,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 for key in pairs(reaper) do _G[key] = reaper[key] end
 
+local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
+package.path = package.path .. ";" .. script_path .. "?.lua;"
+local special_solo = require("ReaClassical_Special_Solo")
+
 local main, solo
 local select_children_of_selected_folders
 local unselect_folder_children, jump_playback_to_edit_cursor
@@ -205,6 +209,7 @@ end
 ---------------------------------------------------------------------
 
 function solo()
+    special_solo.release()
     Main_OnCommand(40491, 0) -- un-arm all tracks for recording
     -- Re-arm listenback and talkback tracks
     for i = 0, CountTracks(0) - 1 do

@@ -30,6 +30,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. 
 local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 
 function main()
     local _, workflow = GetProjExtState(0, "ReaClassical", "Workflow")
@@ -104,6 +105,7 @@ function solo()
     local selected_track = GetSelectedTrack(0, 0)
     local parent = selected_track and GetMediaTrackInfo_Value(selected_track, "I_FOLDERDEPTH") or 0
 
+    special_solo.release()
     for i = 0, CountTracks(0) - 1, 1 do
         local track = GetTrack(0, i)
         local t = cache.tags[track]

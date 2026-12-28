@@ -28,6 +28,8 @@ local humanize_track_name = require("ReaClassical_Track_Naming")
 local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_nav = require("ReaClassical_Special_Track_Nav")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local main, solo
 local format_peak, format_input, format_mute_solo, announce_track, get_feed_track
@@ -102,6 +104,7 @@ function solo(cache)
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
 
+    special_solo.release()
     Main_OnCommand(40491, 0)
     for i = 0, CountTracks(0) - 1 do
         local track = GetTrack(0, i)
@@ -230,16 +233,33 @@ function main()
         end
     end
 
+    local specials = special_nav.visible_specials()
+    if selected and special_nav.position_in(specials, selected) then
+        say("At bottom of project.")
+        return
+    end
+
     local next_pos = current_pos and (current_pos + 1) or 1
 
     if next_pos > #folders then
-        say("At bottom of project.")
+        if #specials == 0 then
+            say("At bottom of project.")
+            return
+        end
+        PreventUIRefresh(1)
+        Main_OnCommand(40289, 0)
+        special_nav.go_to(specials[1])
+        select_nearest_item_to_cursor(specials[1].track)
+        PreventUIRefresh(-1)
+        UpdateArrange()
+        UpdateTimeline()
         return
     end
 
     local next_folder = folders[next_pos]
     PreventUIRefresh(1)
     SetOnlyTrackSelected(next_folder.track)
+    Main_OnCommand(40914, 0)
     solo(cache)
     Main_OnCommand(40289, 0)
     select_nearest_item_to_cursor(next_folder.track)

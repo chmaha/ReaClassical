@@ -28,6 +28,7 @@ local humanize_track_name = require("ReaClassical_Track_Naming")
 local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local main, solo
 local format_peak, format_input, format_mute_solo, announce_track, get_feed_track
@@ -102,6 +103,7 @@ function solo(cache)
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
 
+    special_solo.release()
     Main_OnCommand(40491, 0)
     for i = 0, CountTracks(0) - 1 do
         local track = GetTrack(0, i)
@@ -217,6 +219,7 @@ function main()
     local first_folder = folders[1]
     PreventUIRefresh(1)
     SetOnlyTrackSelected(first_folder.track)
+    Main_OnCommand(40914, 0)
     solo(cache)
     Main_OnCommand(40289, 0)
     select_nearest_item_to_cursor(first_folder.track)

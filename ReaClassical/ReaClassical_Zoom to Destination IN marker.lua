@@ -29,6 +29,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. 
 local say = require("ReaClassical_Announce")
 local track_scan = require("ReaClassical_Track_Scan")
 local track_write = require("ReaClassical_Track_Write")
+local special_solo = require("ReaClassical_Special_Solo")
 local humanize_timestr = require("ReaClassical_Time_Naming")
 local humanize_folder_phrase = require("ReaClassical_Folder_Naming")
 local enum_project_markers = require("ReaClassical_Marker_Enum")
@@ -146,6 +147,7 @@ function solo()
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
 
+    special_solo.release()
     Main_OnCommand(40491, 0)
     for i = 0, CountTracks(0) - 1 do
         local track = GetTrack(0, i)

@@ -29,81 +29,10 @@ local say = require("ReaClassical_Announce")
 local cue_solo = require("ReaClassical_Cue_Solo")
 local folder_scan = require("ReaClassical_Folder_Scan")
 local spare_track = require("ReaClassical_Spare_Track")
+local special_nav = require("ReaClassical_Special_Track_Nav")
 
 local main
 local format_peak, format_mute_solo, announce_track, get_feed_track
-local get_visible_special_tracks, announce_special_track, apply_solo_for_special
-
-local SPECIAL_PEXTS = { "mixer", "aux", "submix", "roomtone", "rcref", "live", "listenback", "talkback", "rcmaster", "playback", "notes" }
-
-function get_visible_special_tracks()
-    local list = {}
-    for i = 0, CountTracks(0) - 1 do
-        local t = GetTrack(0, i)
-        if GetMediaTrackInfo_Value(t, "B_SHOWINTCP") == 1 then
-            for _, pext in ipairs(SPECIAL_PEXTS) do
-                local _, v = GetSetMediaTrackInfo_String(t, "P_EXT:" .. pext, "", false)
-                if v == "y" then
-                    list[#list + 1] = { track = t, pext = pext }
-                    break
-                end
-            end
-        end
-    end
-    return list
-end
-
-function announce_special_track(t, pext)
-    local _, name = GetSetMediaTrackInfo_String(t, "P_NAME", "", false)
-    local label
-    if pext == "mixer" then
-        local s = name:match("^M:(.+)") or ""
-        label = s ~= "" and ("mixer " .. s) or "mixer"
-    elseif pext == "aux" then
-        local s = name:match("^@(.+)") or ""
-        label = s ~= "" and (s .. " auxiliary") or "auxiliary"
-    elseif pext == "submix" then
-        local s = name:match("^#(.+)") or ""
-        label = s ~= "" and (s .. " submix") or "submix"
-    elseif pext == "rcref" then
-        local s = name:match("^REF:(.+)") or ""
-        label = s ~= "" and (s .. " reference") or "reference"
-    elseif pext == "live" then
-        label = "live"
-    elseif pext == "roomtone" then
-        label = "room tone"
-    elseif pext == "listenback" then
-        label = "listenback"
-    elseif pext == "talkback" then
-        label = "talkback"
-    elseif pext == "rcmaster" then
-        label = "RC Master"
-    else
-        label = name ~= "" and name or pext
-    end
-
-    local parts = { label, format_peak(t) }
-    local mute_solo_info = format_mute_solo(t)
-    if mute_solo_info then parts[#parts + 1] = mute_solo_info end
-    say(table.concat(parts, ", "))
-end
-
-function apply_solo_for_special(t, pext)
-    if pext == "rcref" then
-        SetMediaTrackInfo_Value(t, "B_MUTE", 0)
-        cue_solo.exclusive(t, 1)
-    elseif pext == "live" then
-        SetMediaTrackInfo_Value(t, "B_MUTE", 0)
-        cue_solo.exclusive(t, 2)
-    end
-end
-
-local function clear_solo_if_special(t, pext)
-    if pext == "rcref" or pext == "live" then
-        cue_solo.unsolo_everything()
-        SetMediaTrackInfo_Value(t, "B_MUTE", 1)
-    end
-end
 
 function get_feed_track(track)
     local num_sends = GetTrackNumSends(track, 0)
@@ -155,11 +84,8 @@ function main()
     end
 
     if folder_scan.is_special_track(selected) then
-        local specials = get_visible_special_tracks()
-        local current_pos = nil
-        for i, s in ipairs(specials) do
-            if s.track == selected then current_pos = i break end
-        end
+        local specials = special_nav.visible_specials()
+        local current_pos = special_nav.position_in(specials, selected)
         if not current_pos then
             say("Not in a ReaClassical folder.")
             return
@@ -168,12 +94,7 @@ function main()
             say("Last special track")
             return
         end
-        clear_solo_if_special(specials[current_pos].track, specials[current_pos].pext)
-        local next_s = specials[current_pos + 1]
-        SetOnlyTrackSelected(next_s.track)
-        TrackList_AdjustWindows(false)
-        apply_solo_for_special(next_s.track, next_s.pext)
-        announce_special_track(next_s.track, next_s.pext)
+        special_nav.go_to(specials[current_pos + 1])
         return
     end
 
@@ -209,6 +130,7 @@ function main()
 
     local next_track = tracks[current_pos + 1]
     SetOnlyTrackSelected(next_track.track)
+    Main_OnCommand(40914, 0)
     TrackList_AdjustWindows(false)
     announce_track(next_track.track, current_pos + 1)
 end
