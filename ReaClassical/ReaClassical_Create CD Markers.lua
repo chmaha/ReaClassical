@@ -37,6 +37,7 @@ local say = require("ReaClassical_Announce")
 local snap_automation = require("ReaClassical_Snapshot_Automation")
 local album_meta_store = require("ReaClassical_Album_Metadata")
 local solo_first_folder = require("ReaClassical_Folder_Solo").solo_first_folder
+local special_solo = require("ReaClassical_Special_Solo")
 local cover_art = require("ReaClassical_Cover_Art")
 
 local run_create_cd_markers, run_create_cd_markers_inner, capture_item_selection
@@ -1881,7 +1882,19 @@ function render_stems_preset()
         return
     end
 
+    local guides = {}
+    for _, ref in ipairs(special_solo.ref_tracks()) do
+        if special_solo.guide_in_mix(ref) then
+            guides[#guides + 1] = ref
+            SetMediaTrackInfo_Value(ref, "B_MUTE", 1)
+        end
+    end
+
     Main_OnCommand(42230, 0)
+
+    for _, ref in ipairs(guides) do
+        SetMediaTrackInfo_Value(ref, "B_MUTE", 0)
+    end
 
     SetOnlyTrackSelected(GetTrack(0, 0))
 end
@@ -2718,7 +2731,8 @@ function editor_main()
         local item_spacing_x = select(1, ImGui.GetStyleVar(ctx, ImGui.StyleVar_ItemSpacing))
         local bottom_avail_w = select(1, ImGui.GetContentRegionAvail(ctx))
 
-        local export_label = "Render:"
+        local guide_in_mix = special_solo.any_guide_in_mix()
+        local export_label = guide_in_mix and "Render + REF:" or "Render:"
         local export_label_w = ImGui.CalcTextSize(ctx, export_label) + item_spacing_x
 
         local total_btn_w = export_label_w
@@ -2829,6 +2843,11 @@ function editor_main()
 
         ImGui.SameLine(ctx, 0, group_gap)
         ImGui.Text(ctx, export_label)
+        if guide_in_mix and ImGui.IsItemHovered(ctx) then
+            ImGui.SetTooltip(ctx,
+                "The overdub guide is unmuted and will be part of the render (never M: Stems).\n"
+                .. "Press Alt+B in the main window or mute the REF track to leave it out.")
+        end
         ImGui.SameLine(ctx)
         for i, b in ipairs(render_buttons) do
             if i > 1 then ImGui.SameLine(ctx) end

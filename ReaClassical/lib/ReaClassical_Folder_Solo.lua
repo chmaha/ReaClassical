@@ -33,6 +33,10 @@ local M = {}
 function M.solo_first_folder()
     local dest_track = GetTrack(0, 0)
     if not dest_track then return end
+    local guides = {}
+    for _, track in ipairs(special_solo.ref_tracks()) do
+        guides[track] = special_solo.guide_in_mix(track)
+    end
     SetOnlyTrackSelected(dest_track)
 
     local cache = track_scan.build()
@@ -97,7 +101,7 @@ function M.solo_first_folder()
         end
 
         if ref_state then
-            set_track_value(track, "B_MUTE", 1)
+            set_track_value(track, "B_MUTE", guides[track] and 0 or 1)
             set_track_value(track, "I_SOLO", 0)
         end
 

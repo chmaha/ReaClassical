@@ -84,6 +84,20 @@ local function find_by_guid(guid)
     return nil
 end
 
+function M.guide_in_mix(track)
+    if not M.ref_is_guide() then return false end
+    if GetMediaTrackInfo_Value(track, "B_MUTE") > 0 then return false end
+    return not (M.guide_is_off() and stored() == GetTrackGUID(track))
+end
+
+function M.any_guide_in_mix()
+    if not M.ref_is_guide() then return false end
+    for _, track in ipairs(M.ref_tracks()) do
+        if M.guide_in_mix(track) then return true end
+    end
+    return false
+end
+
 local function restore_mute(track, saved_mute)
     local mute
     if has_tag(track, "roomtone") then

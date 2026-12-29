@@ -29,6 +29,7 @@ local say = require("ReaClassical_Announce")
 local gui_mode = require("ReaClassical_GuiMode")
 local render_settings = require("ReaClassical_Render_Settings")
 local render_range = require("ReaClassical_Render_Range")
+local special_solo = require("ReaClassical_Special_Solo")
 local af = require("ReaClassical_Accessible_Focus")
 local album_meta_store = require("ReaClassical_Album_Metadata")
 local help = require("ReaClassical_Accessible_Help")
@@ -545,6 +546,11 @@ local function announce_render_field(with_hint)
     say(msg)
 end
 
+local function reference_note(fmt)
+    if fmt.key == "stems" or not special_solo.any_guide_in_mix() then return "" end
+    return " with reference"
+end
+
 local function announce_render_format(move_hint)
     local fmt = RENDER_TRACK_FORMATS[render_track_fmt_idx]
     local msg = "Format: " .. fmt.label
@@ -817,7 +823,7 @@ local function handle_key(char)
                         value = rng
                     else
                         render_track_range = rng
-                        say("Rendering " .. fmt.label
+                        say("Rendering " .. fmt.label .. reference_note(fmt)
                             .. (render_track_range ~= ""
                                 and (", tracks " .. render_track_range) or ", full album."))
                         render_tracks(fmt.key, render_track_range)
@@ -832,11 +838,11 @@ local function handle_key(char)
                     end
                 end
             elseif fmt.key == "custom" then
-                say("Opening render dialog.")
+                say("Opening render dialog" .. reference_note(fmt) .. ".")
                 render_tracks(fmt.key, "")
                 return false
             else
-                say("Rendering " .. fmt.label .. ", full album.")
+                say("Rendering " .. fmt.label .. reference_note(fmt) .. ", full album.")
                 render_tracks(fmt.key, "")
                 if try_refocus() then
                     state = STATE_NAV
