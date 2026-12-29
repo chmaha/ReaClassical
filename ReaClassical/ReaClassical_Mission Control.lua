@@ -28,6 +28,7 @@ local gui_mode = require("ReaClassical_GuiMode")
 local dest_only_lib = require("ReaClassical_Dest_Only")
 local send_mode = require("ReaClassical_Send_Mode")
 local track_delay = require("ReaClassical_Track_Delay")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local _clara_or_debug = not _G.RC_SCRIPT_ARGS and gui_mode.accessible()
 if _clara_or_debug then
@@ -1377,7 +1378,8 @@ function main()
                         prefix_color = color_to_native(200, 160, 110)
                     elseif aux_info.type == "reference" then
                         display_prefix = "REF"
-                        prefix_color = color_to_native(180, 180, 180)
+                        prefix_color = special_solo.is_guide(aux_info.track)
+                            and color_to_native(180, 145, 225) or color_to_native(180, 180, 180)
                     elseif aux_info.type == "live" then
                         display_prefix = "LIVE"
                         prefix_color = color_to_native(255, 200, 200)
@@ -1800,6 +1802,13 @@ function main()
                     end
 
                     ImGui.SameLine(ctx)
+                    local routing_x = ImGui.GetCursorPosX(ctx)
+                    local routing_pad = ImGui.GetStyleVar(ctx, ImGui.StyleVar_FramePadding)
+                    local routing_w = math.max(
+                        ImGui.CalcTextSize(ctx, "Routing") + routing_pad * 2,
+                        ImGui.GetFrameHeight(ctx) + ImGui.GetStyleVar(ctx, ImGui.StyleVar_ItemInnerSpacing)
+                        + ImGui.CalcTextSize(ctx, "Guide"))
+                    local fx_x = routing_x + routing_w + ImGui.GetStyleVar(ctx, ImGui.StyleVar_ItemSpacing)
                     if aux_info.has_routing then
                         if ImGui.Button(ctx, "Routing##routing") then
                             ImGui.OpenPopup(ctx, "special_routing_popup")
@@ -1918,6 +1927,18 @@ function main()
                                 pending_routing_changes[popup_id] = nil
                             end
                         end
+                    elseif aux_info.type == "reference" then
+                        local changed_guide, new_guide = ImGui.Checkbox(ctx, "Guide##refguide" .. idx,
+                            special_solo.is_guide(aux_info.track))
+                        if changed_guide then
+                            Undo_BeginBlock()
+                            special_solo.set_guide(aux_info.track, new_guide)
+                            Undo_EndBlock("Toggle Overdub Guide", -1)
+                        end
+                        if ImGui.IsItemHovered(ctx) then
+                            ImGui.SetTooltip(ctx, "Use as overdub guide: heard while recording and auditioning,\n"
+                                .. "and included in renders (never M: Stems). Alt+B switches guides off and on.")
+                        end
                     else
                         ImGui.BeginDisabled(ctx)
                         ImGui.Button(ctx, "Routing##routing_disabled")
@@ -1925,6 +1946,7 @@ function main()
                     end
 
                     ImGui.SameLine(ctx)
+                    ImGui.SetCursorPosX(ctx, fx_x)
                     if ImGui.Button(ctx, "FX##specialfx") then
                         TrackFX_Show(aux_info.track, 0, 1)
                     end

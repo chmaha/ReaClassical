@@ -191,7 +191,7 @@ function solo()
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif ref_is_guide == 1 and not special_solo.guide_is_off() then
+            elseif special_solo.guide_audible(track) then
                 mute_state = 0
                 solo_state = 0
             end

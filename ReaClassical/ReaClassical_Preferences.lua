@@ -25,6 +25,7 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 local _gm_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. _gm_path .. "?.lua;" .. _gm_path .. "lib/?.lua;"
 local gui_mode = require("ReaClassical_GuiMode")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local _clara_or_debug = not _G.RC_SCRIPT_ARGS and gui_mode.accessible()
 if _clara_or_debug then
@@ -56,7 +57,7 @@ local labels = {
     'Album Lead-out Time (s)',
     'No Auto Item Coloring',
     'No Ranking Color',
-    'REF = Overdub Guide',
+    'Unused',
     'Add S-D Markers at Mouse Hover',
     'Alt Audition Playback Rate',
     'Year of Production',
@@ -71,6 +72,7 @@ local labels = {
     'Edit Playback Pre-roll (s)'
 }
 
+local UNUSED_PREF = 7
 local binary_options = { 5, 6, 7, 8, 12, 13, 14, 15, 17, 18 }
 
 local ctx = ImGui.CreateContext('ReaClassical Preferences')
@@ -188,6 +190,7 @@ function display_prefs()
         ImGui.TableSetupColumn(ctx, "inputs", ImGui.TableColumnFlags_WidthFixed, 80)
 
         for i = 1, #labels do
+            if i == UNUSED_PREF then goto continue_pref end
             ImGui.TableNextRow(ctx)
             ImGui.TableSetColumnIndex(ctx, 0)
             ImGui.AlignTextToFramePadding(ctx)
@@ -244,6 +247,7 @@ function display_prefs()
                     prefs[i] = val
                 end
             end
+            ::continue_pref::
         end
 
         ImGui.EndTable(ctx)
@@ -337,6 +341,7 @@ function save_prefs(corrected_prefs)
     for i = 1, #labels do
         values[i] = tostring(corrected_prefs[i])
     end
+    values[UNUSED_PREF] = tostring(special_solo.legacy_guide_pref())
     local input = table.concat(values, ',')
     SetProjExtState(0, "ReaClassical", "Preferences", input)
 end

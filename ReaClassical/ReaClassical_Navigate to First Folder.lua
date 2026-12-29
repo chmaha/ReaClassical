@@ -33,14 +33,6 @@ local special_solo = require("ReaClassical_Special_Solo")
 local main, solo
 local format_peak, format_input, format_mute_solo, announce_track, get_feed_track
 
-local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-local ref_is_guide = 0
-if input ~= "" then
-    local t = {}
-    for entry in input:gmatch('([^,]+)') do t[#t + 1] = entry end
-    if t[7] then ref_is_guide = tonumber(t[7]) or 0 end
-end
-
 function get_feed_track(track)
     local num_sends = GetTrackNumSends(track, 0)
     for i = 0, num_sends - 1 do
@@ -169,7 +161,7 @@ function solo(cache)
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif ref_is_guide == 1 and not special_solo.guide_is_off() then
+            elseif special_solo.guide_audible(track) then
                 mute_state = 0
                 solo_state = 0
             end

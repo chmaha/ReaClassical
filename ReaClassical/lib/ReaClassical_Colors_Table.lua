@@ -36,6 +36,7 @@ return {
         source_items = ColorToNative(65, 127, 99)|0x1000000,
         audition = ColorToNative(10, 10, 10) | 0x1000000,
         ref = ColorToNative(100, 100, 100) | 0x1000000,
+        ref_guide = ColorToNative(110, 85, 140) | 0x1000000,
         xfade_red = ColorToNative(242, 46, 55) | 0x1000000,
         xfade_green = ColorToNative(63, 242, 57) | 0x1000000,
         rank_good = ColorToNative(0, 173, 131) | 0x1000000,

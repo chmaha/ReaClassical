@@ -30,17 +30,6 @@ local special_solo = require("ReaClassical_Special_Solo")
 
 local M = {}
 
-local function ref_is_guide()
-    local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-    if input == "" then return false end
-    local i = 0
-    for entry in input:gmatch('([^,]+)') do
-        i = i + 1
-        if i == 7 then return (tonumber(entry) or 0) == 1 end
-    end
-    return false
-end
-
 function M.set_active(folder_track)
     if not folder_track then return end
 
@@ -49,7 +38,6 @@ function M.set_active(folder_track)
     end
     SetTrackSelected(folder_track, true)
 
-    local guide = ref_is_guide()
     local cache = track_scan.build()
     local set_track_value = track_write.set_track_value
     local set_send_value = track_write.set_send_value
@@ -121,7 +109,7 @@ function M.set_active(folder_track)
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif guide and not special_solo.guide_is_off() then
+            elseif special_solo.guide_audible(track) then
                 mute_state = 0
                 solo_state = 0
             end

@@ -38,14 +38,6 @@ local ROLL = 3.0
 
 set_action_options(3)
 
-local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-local ref_is_guide = 0
-if input ~= "" then
-    local table = {}
-    for entry in input:gmatch('([^,]+)') do table[#table + 1] = entry end
-    if table[7] then ref_is_guide = tonumber(table[7]) or 0 end
-end
-
 function main()
     local _, workflow = GetProjExtState(0, "ReaClassical", "Workflow")
     if workflow == "" then
@@ -206,7 +198,7 @@ function solo()
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif ref_is_guide == 1 and not special_solo.guide_is_off() then
+            elseif special_solo.guide_audible(track) then
                 mute_state = 0
                 solo_state = 0
             end

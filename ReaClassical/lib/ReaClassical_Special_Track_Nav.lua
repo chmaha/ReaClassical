@@ -78,6 +78,7 @@ function M.announce_special(t, pext)
     elseif pext == "rcref" then
         local s = name:match("^REF:(.+)") or ""
         label = s ~= "" and (s .. " reference") or "reference"
+        if special_solo.is_guide(t) then label = label .. ", overdub guide" end
     elseif pext == "live" then
         label = "live"
     elseif pext == "roomtone" then

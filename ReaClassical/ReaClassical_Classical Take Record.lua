@@ -44,12 +44,10 @@ local spare_track = require("ReaClassical_Spare_Track")
 local find_return = require("ReaClassical_Find_Take_Return")
 
 local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-local ref_is_guide = 0
 local use_only_take_num = 0
 if input ~= "" then
     local table = {}
     for entry in input:gmatch('([^,]+)') do table[#table + 1] = entry end
-    if table[7] then ref_is_guide = tonumber(table[7]) or 0 end
     if table[14] then use_only_take_num = tonumber(table[14]) or 0 end
 end
 
@@ -374,7 +372,7 @@ function solo()
             set_track_value(track, "I_SOLO", 0)
             set_track_value(track, "B_MUTE", 1)
         end
-        if ref_state and ref_is_guide == 1 then
+        if ref_state and special_solo.is_guide(track) then
             set_track_value(track, "B_MUTE", 0)
             set_track_value(track, "I_SOLO", 1)
         end
@@ -469,7 +467,7 @@ function mixer()
         end
 
         if ref_state then
-            SetTrackColor(track, colors.ref)
+            SetTrackColor(track, special_solo.ref_color(track))
             if mission_control_tcp_visible ~= nil then
                 SetMediaTrackInfo_Value(track, "B_SHOWINTCP", mission_control_tcp_visible and 1 or 0)
             else

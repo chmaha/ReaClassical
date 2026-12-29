@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say          = require("ReaClassical_Announce")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local special_solo = require("ReaClassical_Special_Solo")
 local send_mode = require("ReaClassical_Send_Mode")
 local track_delay = require("ReaClassical_Track_Delay")
 local gui_mode = require("ReaClassical_GuiMode")
@@ -553,6 +554,7 @@ end
 
 local function status_suffix(track)
     local bits = {}
+    if special_solo.is_guide(track) then bits[#bits + 1] = "Overdub guide" end
     if cue_solo.is_soloed(track) then bits[#bits + 1] = "Soloed" end
     if GetMediaTrackInfo_Value(track, "B_MUTE") > 0 then bits[#bits + 1] = "Muted" end
     if #bits == 0 then return "" end
@@ -575,6 +577,9 @@ local function mixer_control_shortcuts(entry)
     elseif entry.type == "listenback" or entry.type == "talkback" then
         list[#list + 1] = { key = "I", desc = "Announce current input" }
         list[#list + 1] = { key = "Shift+I", desc = "Change input" }
+    end
+    if entry.type == "reference" then
+        list[#list + 1] = { key = "G", desc = "Toggle overdub guide" }
     end
     list[#list + 1] = { key = "O", desc = "Hardware output" }
     list[#list + 1] = { key = "F", desc = "FX chain" }
@@ -664,6 +669,9 @@ local function announce_mixer_status()
         rcm_part = " RCMASTER " .. (connected and "connected" or "disconnected") .. "."
     end
     local input_part = ""
+    if entry.type == "reference" then
+        input_part = " Overdub guide " .. (special_solo.is_guide(track) and "on" or "off") .. "."
+    end
     if entry.type == "mixer" then
         if track_delay.get(track) ~= 0 then delay_part = " " .. track_delay.describe(track) .. "." end
         input_part = " " .. input_status_text(track):gsub("^%l", string.upper) .. "."
@@ -1450,6 +1458,16 @@ local function handle_key(char)
             local soloed = cue_solo.is_soloed(track)
             cue_solo.set(track, not soloed)
             say(soloed and "Solo off" or "Solo on")
+        elseif char == 103 or char == 71 then
+            if entry.type == "reference" then
+                local on = not special_solo.is_guide(track)
+                Undo_BeginBlock()
+                special_solo.set_guide(track, on)
+                Undo_EndBlock("Toggle Overdub Guide", -1)
+                say(on and "Overdub guide on" or "Overdub guide off")
+            else
+                say("Only reference tracks can be overdub guides")
+            end
         elseif char == 112 then
             local phase = GetMediaTrackInfo_Value(track, "B_PHASE") == 1
             SetMediaTrackInfo_Value(track, "B_PHASE", phase and 0 or 1)

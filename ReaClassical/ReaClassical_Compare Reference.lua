@@ -52,14 +52,14 @@ function select_track(track)
     TrackList_AdjustWindows(false)
 end
 
-function toggle_guide(refs)
+function toggle_guide(guides)
     local turn_off = false
-    for _, ref in ipairs(refs) do
+    for _, ref in ipairs(guides) do
         if GetMediaTrackInfo_Value(ref, "B_MUTE") == 0 then turn_off = true end
     end
     special_solo.release(true)
     special_solo.set_guide_off(turn_off)
-    for _, ref in ipairs(refs) do
+    for _, ref in ipairs(guides) do
         cue_solo.set(ref, false)
         SetMediaTrackInfo_Value(ref, "B_MUTE", turn_off and 1 or 0)
     end
@@ -115,8 +115,9 @@ function main()
     end
 
     PreventUIRefresh(1)
-    if special_solo.ref_is_guide() then
-        toggle_guide(refs)
+    local guides = special_solo.guide_tracks()
+    if #guides > 0 then
+        toggle_guide(guides)
     else
         special_solo.set_guide_off(false)
         local cache = track_scan.build()

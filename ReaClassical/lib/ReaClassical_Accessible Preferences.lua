@@ -27,6 +27,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say = require("ReaClassical_Announce")
 local gui_mode = require("ReaClassical_GuiMode")
 local ui_input = require("ReaClassical_Accessible_Input")
+local special_solo = require("ReaClassical_Special_Solo")
 set_action_options(3)
 
 local WINDOW_TITLE = "Preferences"
@@ -40,12 +41,13 @@ local KEY_BACK  = 8
 local PREF_LABELS = {
     "Crossfade Length in Milliseconds", "CD Track Offset in Milliseconds", "Index 0 Length in Seconds",
     "Album Lead-out Time in Seconds", "No Auto Item Coloring", "No Ranking Color",
-    "Reference Tracks Are Overdub Guides", "Add S-D Markers at Mouse Hover", "Alternate Audition Playback Rate",
+    "Unused", "Add S-D Markers at Mouse Hover", "Alternate Audition Playback Rate",
     "Year of Production", "CUE Audio Format", "Floating Destination Folder",
     "Find Takes Using Item Names", "Show Only Item Take Numbers", "Source Audition Mode",
     "Marker Offset During Record or Play in Seconds", "Play Edit After Making It",
     "Global Take Numbers", "Edit Playback Pre-roll in Seconds",
 }
+local UNUSED_PREF = 7
 local PREF_BINARY = { [5] = true, [6] = true, [7] = true, [8] = true,
     [12] = true, [13] = true, [14] = true, [15] = true, [17] = true, [18] = true }
 local PREF_FORMATS = { "WAV", "FLAC", "MP3", "AIFF" }
@@ -100,6 +102,7 @@ end
 local function save_prefs()
     local values = {}
     for i = 1, #PREF_LABELS do values[i] = tostring(prefs[i]) end
+    values[UNUSED_PREF] = tostring(special_solo.legacy_guide_pref())
     SetProjExtState(0, "ReaClassical", "Preferences", table.concat(values, ","))
 end
 
@@ -204,9 +207,11 @@ local function handle_key(char)
     do
         if char == KEY_UP then
             pref_idx = pref_idx > 1 and pref_idx - 1 or RESET_ALL_MENU_IDX
+            if pref_idx == UNUSED_PREF then pref_idx = pref_idx - 1 end
             announce_main(pref_idx)
         elseif char == KEY_DOWN then
             pref_idx = pref_idx < RESET_ALL_MENU_IDX and pref_idx + 1 or 1
+            if pref_idx == UNUSED_PREF then pref_idx = pref_idx + 1 end
             announce_main(pref_idx)
         elseif char == KEY_BACK then
             if pref_idx ~= OTHER_MENU_IDX and pref_idx ~= RESET_ALL_MENU_IDX then

@@ -35,12 +35,10 @@ local unselect_folder_children
 local select_children_of_selected_folders
 
 local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-local ref_is_guide = 0
 local audition_speed = 0.75
 if input ~= "" then
     local table = {}
     for entry in input:gmatch('([^,]+)') do table[#table + 1] = entry end
-    if table[7] then ref_is_guide = tonumber(table[7]) or 0 end
     if table[9] then audition_speed = tonumber(table[9]) or 0.75 end
 end
 
@@ -153,7 +151,7 @@ function solo(cache)
                 Main_OnCommand(40340, 0)
                 mute_state = 0
                 solo_state = 1
-            elseif ref_is_guide == 1 and not special_solo.guide_is_off() then
+            elseif special_solo.guide_audible(track) then
                 mute_state = 0
                 solo_state = 0
             end
@@ -255,7 +253,7 @@ function mixer(cache)
         end
 
         if ref_state then
-            SetTrackColor(track, colors.ref)
+            SetTrackColor(track, special_solo.ref_color(track))
             if mission_control_tcp_visible ~= nil then
                 SetMediaTrackInfo_Value(track, "B_SHOWINTCP", mission_control_tcp_visible and 1 or 0)
             else

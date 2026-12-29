@@ -527,7 +527,7 @@ function mixer()
         end
 
         if ref_state then
-            SetTrackColor(track, colors.ref)
+            SetTrackColor(track, special_solo.ref_color(track))
             if mission_control_tcp_visible ~= nil then
                 SetMediaTrackInfo_Value(track, "B_SHOWINTCP", mission_control_tcp_visible and 1 or 0)
             else

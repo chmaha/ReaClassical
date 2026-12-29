@@ -23,6 +23,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 for key in pairs(reaper) do _G[key] = reaper[key] end
 
 local cue_solo = require("ReaClassical_Cue_Solo")
+local colors = require("ReaClassical_Colors_Table")
 
 local M = {}
 
@@ -32,6 +33,8 @@ local GUIDE_OFF_KEY = "GuideOff"
 local LAST_REF_KEY = "LastRefTrack"
 local RETURN_KEY = "CompareReturn"
 local LAST_FOLDER_KEY = "LastAudibleFolder"
+local GUIDE_TAG = "refguide"
+local LEGACY_PREF = 7
 
 local SOLO_MODES = { rcref = 1, live = 2, roomtone = 2 }
 
@@ -40,14 +43,43 @@ local function has_tag(track, tag)
     return v == "y"
 end
 
-function M.ref_is_guide()
-    local _, input = GetProjExtState(0, "ReaClassical", "Preferences")
-    local i = 0
-    for entry in input:gmatch('([^,]+)') do
-        i = i + 1
-        if i == 7 then return tonumber(entry) == 1 end
+local function split_prefs()
+    local _, input = GetProjExtState(0, EXT_SECTION, "Preferences")
+    local entries = {}
+    for entry in input:gmatch('([^,]+)') do entries[#entries + 1] = entry end
+    return entries
+end
+
+local function tag_color(track)
+    return has_tag(track, GUIDE_TAG) and colors.ref_guide or colors.ref
+end
+
+function M.legacy_guide_pref()
+    return tonumber(split_prefs()[LEGACY_PREF]) == 1 and 1 or 0
+end
+
+function M.migrate_guide_pref()
+    if M.legacy_guide_pref() == 0 then return end
+    local refs = M.ref_tracks()
+    if #refs == 0 then return end
+    for _, track in ipairs(refs) do
+        GetSetMediaTrackInfo_String(track, "P_EXT:" .. GUIDE_TAG, "y", true)
+        SetTrackColor(track, tag_color(track))
     end
-    return false
+    local entries = split_prefs()
+    entries[LEGACY_PREF] = "0"
+    SetProjExtState(0, EXT_SECTION, "Preferences", table.concat(entries, ","))
+    TrackList_AdjustWindows(false)
+end
+
+function M.ref_color(track)
+    M.migrate_guide_pref()
+    return tag_color(track)
+end
+
+function M.is_guide(track)
+    M.migrate_guide_pref()
+    return has_tag(track, "rcref") and has_tag(track, GUIDE_TAG)
 end
 
 function M.guide_is_off()
@@ -69,6 +101,18 @@ function M.ref_tracks()
     return refs
 end
 
+function M.guide_tracks()
+    local guides = {}
+    for _, track in ipairs(M.ref_tracks()) do
+        if M.is_guide(track) then guides[#guides + 1] = track end
+    end
+    return guides
+end
+
+function M.guide_audible(track)
+    return M.is_guide(track) and not M.guide_is_off()
+end
+
 local function stored()
     local _, v = GetProjExtState(0, EXT_SECTION, EXT_KEY)
     if v == "" then return nil end
@@ -85,14 +129,25 @@ local function find_by_guid(guid)
 end
 
 function M.guide_in_mix(track)
-    if not M.ref_is_guide() then return false end
+    if not M.is_guide(track) then return false end
     if GetMediaTrackInfo_Value(track, "B_MUTE") > 0 then return false end
     return not (M.guide_is_off() and stored() == GetTrackGUID(track))
 end
 
+function M.set_guide(track, on)
+    M.migrate_guide_pref()
+    GetSetMediaTrackInfo_String(track, "P_EXT:" .. GUIDE_TAG, on and "y" or "", true)
+    if #M.guide_tracks() == 0 then M.set_guide_off(false) end
+    SetTrackColor(track, M.ref_color(track))
+    if stored() ~= GetTrackGUID(track) and not cue_solo.is_soloed(track) then
+        SetMediaTrackInfo_Value(track, "B_MUTE", M.guide_audible(track) and 0 or 1)
+    end
+    TrackList_AdjustWindows(false)
+    UpdateArrange()
+end
+
 function M.any_guide_in_mix()
-    if not M.ref_is_guide() then return false end
-    for _, track in ipairs(M.ref_tracks()) do
+    for _, track in ipairs(M.guide_tracks()) do
         if M.guide_in_mix(track) then return true end
     end
     return false
@@ -102,7 +157,7 @@ local function restore_mute(track, saved_mute)
     local mute
     if has_tag(track, "roomtone") then
         mute = saved_mute or 0
-    elseif has_tag(track, "rcref") and M.ref_is_guide() and not M.guide_is_off() then
+    elseif M.guide_audible(track) then
         mute = 0
     else
         mute = 1
