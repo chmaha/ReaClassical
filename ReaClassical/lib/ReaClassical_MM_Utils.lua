@@ -26,6 +26,7 @@ local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;"
 local track_rename = require("ReaClassical_Track_Rename")
 local cue_solo = require("ReaClassical_Cue_Solo")
+local special_solo = require("ReaClassical_Special_Solo")
 
 local M = {}
 
@@ -206,6 +207,7 @@ end
 
 function M.status_suffix(track)
     local bits = {}
+    if special_solo.is_guide(track) then bits[#bits + 1] = "Overdub guide" end
     if cue_solo.is_soloed(track) then bits[#bits + 1] = "Soloed" end
     if GetMediaTrackInfo_Value(track, "B_MUTE") > 0 then bits[#bits + 1] = "Muted" end
     if #bits == 0 then return "" end
@@ -262,6 +264,9 @@ function M.full_status_text(track)
         rcm_part = " RCMASTER " .. (connected and "connected" or "disconnected") .. "."
     end
     local input_part = ""
+    if ptype == "reference" then
+        input_part = " Overdub guide " .. (special_solo.is_guide(track) and "on" or "off") .. "."
+    end
     if ptype == "mixer" then
         input_part = " " .. input_status_text(track):gsub("^%l", string.upper) .. "."
     end
