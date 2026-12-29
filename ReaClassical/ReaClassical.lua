@@ -1,10 +1,13 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.42
+@version 27.0.43
 @changelog
-  + Compare with Reference (Alt+B) switches between your mix and the last used REF, or plays the mix with and without REF when it is the overdub guide
-  + Alt+Down past the last folder now reaches the special tracks visible in the TCP, with auto-solo for REF, LIVE and RoomTone
-  ! Set Next Recording Section (Alt+F9) now follows the "REF = Overdub Guide" preference when recording takes horizontally
+  + Overdub guides are now set per REF track: check Guide in Mission Control, or press G in Track Setup > Mixer Control. You can have several, and they have their own color
+  ~ The "REF = Overdub Guide" preference is gone. In projects where it was on, all REF tracks become guides automatically
+  ~ Alt+B switches all guides off and on if the project has any. Otherwise it compares your mix with the last used REF, as before
+  ! Rendering from the DDP Metadata Editor now includes unmuted guides (never in M: Stems). The label changes to "Render + REF:" and screen reader users hear "with reference"
+  ! Find Take, the Source Audition Manager and moving or zooming to markers no longer mute the guide
+  = Document per-track overdub guides and including them in renders
 @metapackage
 @provides
   [main] ReaClassical_*.lua
