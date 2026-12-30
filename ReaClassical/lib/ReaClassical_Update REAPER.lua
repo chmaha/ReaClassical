@@ -341,9 +341,9 @@ local function start_linux_install()
     exec_install(cmd)
 end
 
-local dl_cmd = "curl -f -k -L %s -o %s"
+local dl_cmd = "curl -f -L %s -o %s"
 local has_curl = not platform:match("Win")
-local head_cmd = "curl -f -k -L -I %s"
+local head_cmd = "curl -f -L -I %s"
 if platform:match("Win") then
     local _, exit_code = run_shell("curl --version", 1000)
     has_curl = exit_code == 0
@@ -351,6 +351,10 @@ if platform:match("Win") then
         dl_cmd = 'powershell.exe -windowstyle hidden (new-object \z
                 System.Net.WebClient).DownloadFile(\'%s\', \'%s\')'
     end
+elseif not os.execute("command -v curl >/dev/null 2>&1") then
+    say("curl is not installed. Install it with your system's package manager, then try again.")
+    finish()
+    return
 end
 
 local function begin_download_step()
