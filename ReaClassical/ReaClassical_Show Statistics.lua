@@ -36,6 +36,7 @@ end
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local stats_info = require("ReaClassical_Stats_Info")
+local donate = require("ReaClassical_Donate")
 
 local main
 
@@ -149,6 +150,13 @@ function main()
             if ImGui.Button(ctx, "Copy Statistics", 110, 0) then
                 ImGui.SetClipboardText(ctx, stats_info.stats_text(stats))
             end
+            ImGui.Spacing(ctx)
+            ImGui.Separator(ctx)
+            ImGui.Spacing(ctx)
+            ImGui.AlignTextToFramePadding(ctx)
+            ImGui.Text(ctx, donate.LABEL)
+            ImGui.SameLine(ctx)
+            if ImGui.Button(ctx, donate.BUTTON) then donate.open() end
             if gui_mode.imgui_shortcut(ImGui, ctx) then gui_mode.toggle_and_announce() end
             if ImGui.IsWindowFocused(ctx) and gui_mode.imgui_close_shortcut(ImGui, ctx) then window_open = false end
             ImGui.End(ctx)

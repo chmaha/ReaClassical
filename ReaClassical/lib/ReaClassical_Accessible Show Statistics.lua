@@ -27,6 +27,7 @@ package.path = package.path .. ";" .. script_path .. "?.lua;"
 local say = require("ReaClassical_Announce")
 local gui_mode = require("ReaClassical_GuiMode")
 local stats_info = require("ReaClassical_Stats_Info")
+local donate = require("ReaClassical_Donate")
 set_action_options(3)
 
 local WINDOW_TITLE = "Statistics"
@@ -46,6 +47,7 @@ do
         end
     end
     ENTRIES[#ENTRIES + 1] = { kind = "copy_all" }
+    ENTRIES[#ENTRIES + 1] = { kind = "donate" }
 end
 
 local stats     = {}
@@ -55,6 +57,7 @@ local last_char = 0
 local function entry_text(e)
     if e.kind == "version" then return stats_info.version_text(stats) end
     if e.kind == "copy_all" then return "Copy All Statistics" end
+    if e.kind == "donate" then return donate.LABEL .. ". Press Enter to open the donation page" end
     return e.label .. ": " .. tostring(stats[e.key])
 end
 
@@ -94,6 +97,9 @@ local function handle_key(char)
             else
                 say("Copying requires the SWS extension")
             end
+        elseif e.kind == "donate" then
+            say("Opening the donation page")
+            donate.open()
         elseif e.kind == "field" and e.resettable then
             stats_info.reset_session_timer()
             stats = stats_info.calculate()

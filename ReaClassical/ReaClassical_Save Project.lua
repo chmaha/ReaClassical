@@ -25,11 +25,14 @@ for key in pairs(reaper) do _G[key] = reaper[key] end
 local script_path = debug.getinfo(1, "S").source:match("@(.+[\\/])")
 package.path = package.path .. ";" .. script_path .. "?.lua;" .. script_path .. "lib/?.lua;"
 local say = require("ReaClassical_Announce")
+local donate = require("ReaClassical_Donate")
 
 local function main()
+    local already_named = GetProjectName(0) ~= ""
 
     Main_OnCommand(40026, 0)
     say("Project saved")
+    if already_named then donate.ask_once() end
 end
 
 main()
