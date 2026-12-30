@@ -1594,6 +1594,21 @@ body.dark-theme #rc-results .rc-more:focus {
 <p class="admonition-title">Screen reader users (Clara)</p>
 <p>Update ReaClassical works the same way and reports its result through Clara.</p>
 </div>
+<h3 id="linux-reapack-does-not-load">Linux: ReaPack does not load</h3>
+<p>On newer Linux distributions (for example Arch, Ubuntu 25.10 and later, and openSUSE Tumbleweed) ReaPack may not load, so ReaPack is missing from the Extensions menu and <kbd>Shift+U</kbd> says it is not installed or can't load. The official ReaPack plugin needs an older system library, <code>libxml2.so.2</code>, and these distributions only provide its replacement, <code>libxml2.so.16</code>. The rest of ReaClassical is not affected. To check, run this from your ReaClassical folder:</p>
+<pre><code class="language-bash">ldd UserPlugins/reaper_reapack-*.so | grep &quot;not found&quot;
+</code></pre>
+<p>If it lists <code>libxml2.so.2</code>:</p>
+<ul>
+<li><strong>Arch and Arch-based distributions:</strong> run <code>sudo pacman -S libxml2-legacy</code></li>
+<li><strong>Other distributions:</strong> install the older library if your distribution has a package for it. If not, ReaPack users report that linking the new library to the old name works. On 64-bit Ubuntu:</li>
+</ul>
+<pre><code class="language-bash">sudo ln -s /usr/lib/x86_64-linux-gnu/libxml2.so.16 /usr/lib/x86_64-linux-gnu/libxml2.so.2
+</code></pre>
+<p>On openSUSE Tumbleweed:</p>
+<pre><code class="language-bash">sudo ln -s /lib64/libxml2.so.16 /lib64/libxml2.so.2
+</code></pre>
+<p>Then restart REAPER and press <kbd>Shift+U</kbd>. The link is a workaround, not an official fix: if you ever need to undo it, delete the <code>libxml2.so.2</code> link. The problem is tracked in <a href="https://github.com/cfillion/reapack/issues/94">ReaPack issue 94</a>.</p>
 <h3 id="factory-reset">Factory Reset</h3>
 <p>In the ReaClassical top menu, click on ReaClassical Factory Reset (<kbd>Ctrl+Alt+Shift+F</kbd>) to return most settings back to those presented at first install. It replaces your keymap, menu, mouse modifiers, render presets, metadata and main REAPER settings (<code>reaper.ini</code>) with the ReaClassical defaults. Existing files are backed up with a <code>.backup</code> extension.</p>
 <div class="admonition note">
