@@ -1,8 +1,9 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.44
+@version 27.0.45
 @changelog
-  ~ Mixer Mode now announces when a reference track is an overdub guide
+  ! DDP Metadata Editor and Insert Automation no longer crash when their lists are out of view
+  ! Smart Import no longer crashes when its window is too short to show the preview
 @metapackage
 @provides
   [main] ReaClassical_*.lua
