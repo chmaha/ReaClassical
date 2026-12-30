@@ -645,7 +645,7 @@ function draw_polywav_tab()
         return
     end
 
-    ImGui.BeginChild(ctx, "PolywavBody", 0, -footer_height())
+    local body_visible = ImGui.BeginChild(ctx, "PolywavBody", 0, -footer_height())
 
     local total_takes = 0
     local channel_count, mismatch = nil, false
@@ -772,7 +772,7 @@ function draw_polywav_tab()
     end
     draw_take_gap_input("##pw_take_gap", is_vertical and polywav_distribution_mode == 0, pw_has_parts)
 
-    ImGui.EndChild(ctx)
+    if body_visible then ImGui.EndChild(ctx) end
     ImGui.Separator(ctx)
     ImGui.Spacing(ctx)
 
@@ -1126,7 +1126,7 @@ function draw_import_dialog()
     end
 
     if show_named_content then
-        ImGui.BeginChild(ctx, "NamedBody", 0, -footer_height())
+        local body_visible = ImGui.BeginChild(ctx, "NamedBody", 0, -footer_height())
         ImGui.Text(ctx, "Workflow: " .. cached_workflow)
         ImGui.Text(ctx, string.format("New files found: %d takes (%d session%s)",
             cached_total_takes, #cached_session_names,
@@ -1307,12 +1307,13 @@ function draw_import_dialog()
         end
 
         local _, avail_height = ImGui.GetContentRegionAvail(ctx)
-        ImGui.BeginChild(ctx, "PreviewScroll", 0, math.max(avail_height, 120))
-        generate_preview_ui(active_sessions, active_session_names,
-            is_vertical and (distribution_mode == 0 and nil or target_folder_count) or nil,
-            start_folder_idx, cached_workflow)
-        ImGui.EndChild(ctx)
-        ImGui.EndChild(ctx)
+        if ImGui.BeginChild(ctx, "PreviewScroll", 0, math.max(avail_height, 120)) then
+            generate_preview_ui(active_sessions, active_session_names,
+                is_vertical and (distribution_mode == 0 and nil or target_folder_count) or nil,
+                start_folder_idx, cached_workflow)
+            ImGui.EndChild(ctx)
+        end
+        if body_visible then ImGui.EndChild(ctx) end
 
         ImGui.Separator(ctx)
         ImGui.Spacing(ctx)
