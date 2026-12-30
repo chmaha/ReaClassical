@@ -1,9 +1,11 @@
 @description ReaClassical
 @author chmaha
-@version 27.0.45
+@version 27.0.46
 @changelog
-  ! DDP Metadata Editor and Insert Automation no longer crash when their lists are out of view
-  ! Smart Import no longer crashes when its window is too short to show the preview
+  + One-time donation message after saving, and a support link in Statistics
+  ! Update REAPER checks download certificates and says when curl is missing
+  ! Linux: explain how to fix ReaPack when libxml2.so.2 is missing
+  = Add Linux instructions for when ReaPack does not load.
 @metapackage
 @provides
   [main] ReaClassical_*.lua
