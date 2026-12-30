@@ -2446,7 +2446,7 @@ function editor_main()
 
             local _, ddp_table_avail_h = ImGui.GetContentRegionAvail(ctx)
             local ddp_footer_h = ImGui.GetFrameHeightWithSpacing(ctx) + 30
-            ImGui.BeginChild(ctx, "##ddp_track_table", 0, ddp_table_avail_h - ddp_footer_h)
+            local table_visible = ImGui.BeginChild(ctx, "##ddp_track_table", 0, ddp_table_avail_h - ddp_footer_h)
 
             local exclaim_text_w = ImGui.CalcTextSize(ctx, "!")
             local center_offset = (checkbox_w - exclaim_text_w) / 2
@@ -2694,7 +2694,7 @@ function editor_main()
                     ImGui.Dummy(ctx, 0, 10)
                 end
             end
-            ImGui.EndChild(ctx)
+            if table_visible then ImGui.EndChild(ctx) end
             first_run = false
         else
             ImGui.Text(ctx, "No track selected. Please select a folder track to edit metadata.")

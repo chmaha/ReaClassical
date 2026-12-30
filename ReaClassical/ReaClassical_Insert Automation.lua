@@ -728,7 +728,7 @@ function main()
 
               ImGui.Text(ctx, "Select Envelope:")
               local track_env_height = #track_envelopes * 21 + 16
-              ImGui.BeginChild(ctx, "TrackEnvList", 0, track_env_height, ImGui.ChildFlags_Borders)
+              local list_visible = ImGui.BeginChild(ctx, "TrackEnvList", 0, track_env_height, ImGui.ChildFlags_Borders)
 
               for _, env_info in ipairs(track_envelopes) do
                 local is_selected = selected_envelope and
@@ -766,7 +766,7 @@ function main()
                 end
               end
 
-              ImGui.EndChild(ctx)
+              if list_visible then ImGui.EndChild(ctx) end
               ImGui.EndTabItem(ctx)
             end
 
@@ -779,7 +779,7 @@ function main()
               end
 
               ImGui.Text(ctx, "Select FX Parameter:")
-              ImGui.BeginChild(ctx, "FXParamList", 0, 150, ImGui.ChildFlags_Borders)
+              local list_visible = ImGui.BeginChild(ctx, "FXParamList", 0, 150, ImGui.ChildFlags_Borders)
 
               if #fx_params == 0 then
                 ImGui.TextWrapped(ctx, "No FX on selected track")
@@ -818,7 +818,7 @@ function main()
                 end
               end
 
-              ImGui.EndChild(ctx)
+              if list_visible then ImGui.EndChild(ctx) end
               ImGui.EndTabItem(ctx)
             end
 
