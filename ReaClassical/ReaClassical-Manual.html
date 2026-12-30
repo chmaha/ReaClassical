@@ -1605,10 +1605,10 @@ body.dark-theme #rc-results .rc-more:focus {
 </ul>
 <pre><code class="language-bash">sudo ln -s /usr/lib/x86_64-linux-gnu/libxml2.so.16 /usr/lib/x86_64-linux-gnu/libxml2.so.2
 </code></pre>
-<p>On openSUSE Tumbleweed:</p>
+<p>On openSUSE Tumbleweed (reports are mixed: for one user ReaPack loaded this way but could not sync):</p>
 <pre><code class="language-bash">sudo ln -s /lib64/libxml2.so.16 /lib64/libxml2.so.2
 </code></pre>
-<p>Then restart REAPER and press <kbd>Shift+U</kbd>. The link is a workaround, not an official fix: if you ever need to undo it, delete the <code>libxml2.so.2</code> link. The problem is tracked in <a href="https://github.com/cfillion/reapack/issues/94">ReaPack issue 94</a>.</p>
+<p>Then restart REAPER and press <kbd>Shift+U</kbd>. The link is a workaround, not an official fix: if you ever need to undo it, delete the <code>libxml2.so.2</code> link. The problem is tracked in <a href="https://codeberg.org/cfillion/reapack/issues/94">ReaPack issue 94</a>.</p>
 <h3 id="factory-reset">Factory Reset</h3>
 <p>In the ReaClassical top menu, click on ReaClassical Factory Reset (<kbd>Ctrl+Alt+Shift+F</kbd>) to return most settings back to those presented at first install. It replaces your keymap, menu, mouse modifiers, render presets, metadata and main REAPER settings (<code>reaper.ini</code>) with the ReaClassical defaults. Existing files are backed up with a <code>.backup</code> extension.</p>
 <div class="admonition note">
